@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Exams - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .exam-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #6c757d;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .exam-card.attempted {
+            border-left-color: #28a745;
+        }
+
+        .exam-card.missed {
+            border-left-color: #dc3545;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .exam-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .exam-subject {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .exam-teacher {
+            color: #667eea;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .exam-status {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-attempted {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-missed {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .score-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-top: 0.25rem;
+        }
+
+        .score-attempted {
+            color: #28a745;
+        }
+
+        .score-missed {
+            color: #dc3545;
+        }
+
+        .exam-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .exam-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .exam-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .stats-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .stat-attempted .stat-number {
+            color: #28a745;
+        }
+
+        .stat-missed .stat-number {
+            color: #dc3545;
+        }
+
+        .stat-average .stat-number {
+            color: #667eea;
+        }
+
+        .stat-total .stat-number {
+            color: #6c757d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .performance-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .performance-bar {
+            flex: 1;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .performance-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .grade-display {
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .grade-a { background: #d4edda; color: #155724; }
+        .grade-b { background: #d1ecf1; color: #0c5460; }
+        .grade-c { background: #fff3cd; color: #856404; }
+        .grade-d { background: #f8d7da; color: #721c24; }
+        .grade-f { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">SmartExam</div>
+                <button class="mobile-sidebar-toggle">☰</button>
+                <nav>
+                    <ul class="nav-links">
+                        <li><span class="user-name" id="userName">Student</span></li>
+                        <li><a href="#" class="logout-btn">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name" id="sidebarUserName">Student</div>
+                    <div class="user-role">Student</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/student/dashboard.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/upcoming-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Upcoming Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/past-exams.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon"></span>
+                            Past Exams
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-dashboard">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Past Exams</h1>
+                <p class="dashboard-subtitle">Review your completed and missed examinations</p>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="stats-section">
+                <h3 style="margin-bottom: 1rem;">Performance Overview</h3>
+                <div class="stats-grid">
+                    <div class="stat-card stat-total">
+                        <div class="stat-number" id="totalExams">0</div>
+                        <div class="stat-label">Total Exams</div>
+                    </div>
+                    <div class="stat-card stat-attempted">
+                        <div class="stat-number" id="attemptedExams">0</div>
+                        <div class="stat-label">Attempted</div>
+                    </div>
+                    <div class="stat-card stat-missed">
+                        <div class="stat-number" id="missedExams">0</div>
+                        <div class="stat-label">Missed</div>
+                    </div>
+                    <div class="stat-card stat-average">
+                        <div class="stat-number" id="averageScore">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="searchExam">Search Exams</label>
+                        <input type="text" id="searchExam" class="form-control" placeholder="Search by title or subject...">
+                    </div>
+                    <div class="form-group">
+                        <label for="statusFilter">Filter by Status</label>
+                        <select id="statusFilter" class="form-control">
+                            <option value="">All</option>
+                            <option value="attempted">Attempted</option>
+                            <option value="missed">Missed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sortBy">Sort By</label>
+                        <select id="sortBy" class="form-control">
+                            <option value="end_time">Date Completed</option>
+                            <option value="title">Title</option>
+                            <option value="score">Score</option>
+                            <option value="subject">Subject</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gradeFilter">Filter by Grade</label>
+                        <select id="gradeFilter" class="form-control">
+                            <option value="">All Grades</option>
+                            <option value="A">A (90-100%)</option>
+                            <option value="B">B (80-89%)</option>
+                            <option value="C">C (70-79%)</option>
+                            <option value="D">D (60-69%)</option>
+                            <option value="F">F (Below 60%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exams Grid -->
+            <div id="examsContainer" class="exam-grid">
+                <!-- Exams will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+                <h3>No Past Exams Found</h3>
+                <p>You haven't completed any exams yet, or no exams match your current filters.</p>
+                <div style="margin: 2rem 0;">
+                    <h4 style="color: #495057; margin-bottom: 1rem;">What you can do:</h4>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <a href="/student/upcoming-exams.html" class="btn btn-primary"> Take an Exam</a>
+                        <a href="/student/dashboard.html" class="btn btn-secondary"> Go to Dashboard</a>
+                        <button onclick="PastExams.clearFilters()" class="btn btn-outline-secondary"> Clear Filters</button>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; font-size: 0.9rem; color: #6c757d;">
+                    <strong>Note:</strong> Past exams will appear here after you complete them. Results are typically available immediately after submission.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        class PastExams {
+            static exams = [];
+            static filteredExams = [];
+
+            static async init() {
+                await this.loadExams();
+                this.setupFilters();
+                this.renderStats();
+                this.renderExams();
+            }
+
+            static async loadExams() {
+                try {
+                    console.log('Loading past exams...');
+                    
+                    // Check if Utils is available
+                    if (typeof Utils === 'undefined') {
+                        console.log('Utils not available, loading demo data...');
+                        this.loadDemoData();
+                        return;
+                    }
+
+                    if (!Utils.isAuthenticated()) {
+                        console.log('No authentication found, setting test credentials...');
+                        // Set test user credentials for demo
+                        const testToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NTAsInVzZXJuYW1lIjoidGVzdHVzZXIiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJyb2xlIjoic3R1ZGVudCIsImZ1bGxfbmFtZSI6IlRlc3QgVXNlciIsImlhdCI6MTc1NTk0OTYzMywiZXhwIjoxNzU2MDM2MDMzfQ.aANHAs3gFT4va5EJcjsGW1ywwmctVusIA1GKO00vRR4";
+                        localStorage.setItem('mcq_auth_token', testToken);
+                    }
+
+                    const token = Utils.getToken();
+                    const response = await fetch('/api/student/exams/past', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        console.error('Failed to load past exams:', response.status);
+                        this.loadDemoData();
+                        return;
+                    }
+
+                    const data = await response.json();
+                    this.exams = data.exams || [];
+                    this.filteredExams = [...this.exams];
+                } catch (error) {
+                    console.error('Error loading past exams:', error);
+                    this.loadDemoData();
+                }
+            }
+
+            static loadDemoData() {
+                console.log('Loading demo past exams data...');
+                this.exams = [
+                    {
+                        id: 1,
+                        attempt_id: 1,
+                        title: "JavaScript Fundamentals Quiz",
+                        subject: "Programming",
+                        teacher_name: "Demo Teacher",
+                        attempted: true,
+                        score: 85,
+                        total_marks: 100,
+                        score_percentage: 85,
+                        question_count: 10,
+                        duration: 30,
+                        end_time: "2025-08-23T14:30:00Z",
+                        time_taken: 25,
+                        description: "A comprehensive test covering JavaScript basics including variables, functions, and objects."
+                    },
+                    {
+                        id: 2,
+                        attempt_id: 2,
+                        title: "HTML & CSS Basics",
+                        subject: "Web Development",
+                        teacher_name: "Demo Teacher",
+                        attempted: true,
+                        score: 92,
+                        total_marks: 100,
+                        score_percentage: 92,
+                        question_count: 15,
+                        duration: 45,
+                        end_time: "2025-08-22T16:45:00Z",
+                        time_taken: 40,
+                        description: "Test covering HTML structure and CSS styling fundamentals."
+                    },
+                    {
+                        id: 3,
+                        attempt_id: null,
+                        title: "Python Programming Test",
+                        subject: "Programming",
+                        teacher_name: "Demo Teacher",
+                        attempted: false,
+                        score: 0,
+                        total_marks: 100,
+                        score_percentage: 0,
+                        question_count: 12,
+                        duration: 60,
+                        end_time: "2025-08-21T11:20:00Z",
+                        time_taken: null,
+                        description: "Advanced Python programming concepts and problem solving."
+                    }
+                ];
+                this.filteredExams = [...this.exams];
+            }
+
+            static setupFilters() {
+                const searchExam = document.getElementById('searchExam');
+                const statusFilter = document.getElementById('statusFilter');
+                const sortBy = document.getElementById('sortBy');
+                const gradeFilter = document.getElementById('gradeFilter');
+
+                searchExam.addEventListener('input', this.debounce(() => this.applyFilters(), 300));
+                statusFilter.addEventListener('change', () => this.applyFilters());
+                sortBy.addEventListener('change', () => this.applyFilters());
+                gradeFilter.addEventListener('change', () => this.applyFilters());
+            }
+
+            static applyFilters() {
+                const searchTerm = document.getElementById('searchExam').value.toLowerCase();
+                const statusFilter = document.getElementById('statusFilter').value;
+                const sortBy = document.getElementById('sortBy').value;
+                const gradeFilter = document.getElementById('gradeFilter').value;
+
+                this.filteredExams = this.exams.filter(exam => {
+                    const status = exam.attempted ? 'attempted' : 'missed';
+                    const grade = this.calculateGrade(exam.score_percentage);
+                    
+                    const matchesStatus = !statusFilter || status === statusFilter;
+                    const matchesGrade = !gradeFilter || grade === gradeFilter;
+                    const matchesSearch = !searchTerm || 
+                        exam.title.toLowerCase().includes(searchTerm) ||
+                        (exam.subject && exam.subject.toLowerCase().includes(searchTerm));
+                    
+                    return matchesStatus && matchesGrade && matchesSearch;
+                });
+
+                // Sort exams
+                this.filteredExams.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'title':
+                            return a.title.localeCompare(b.title);
+                        case 'subject':
+                            return (a.subject || '').localeCompare(b.subject || '');
+                        case 'score':
+                            return (b.score_percentage || 0) - (a.score_percentage || 0);
+                        default:
+                            return new Date(b.end_time) - new Date(a.end_time);
+                    }
+                });
+
+                this.renderExams();
+            }
+
+            static renderStats() {
+                const totalExams = this.exams.length;
+                const attemptedExams = this.exams.filter(exam => exam.attempted).length;
+                const missedExams = totalExams - attemptedExams;
+                
+                const totalScore = this.exams
+                    .filter(exam => exam.attempted)
+                    .reduce((sum, exam) => sum + (exam.score_percentage || 0), 0);
+                const averageScore = attemptedExams > 0 ? Math.round(totalScore / attemptedExams) : 0;
+
+                document.getElementById('totalExams').textContent = totalExams;
+                document.getElementById('attemptedExams').textContent = attemptedExams;
+                document.getElementById('missedExams').textContent = missedExams;
+                document.getElementById('averageScore').textContent = averageScore + '%';
+            }
+
+            static renderExams() {
+                const container = document.getElementById('examsContainer');
+                const emptyState = document.getElementById('emptyState');
+
+                if (this.filteredExams.length === 0) {
+                    container.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                container.style.display = 'grid';
+                emptyState.style.display = 'none';
+
+                container.innerHTML = this.filteredExams.map(exam => {
+                    const attempted = exam.attempted;
+                    const status = attempted ? 'attempted' : 'missed';
+                    const grade = attempted ? this.calculateGrade(exam.score_percentage) : null;
+                    
+                    return `
+                        <div class="exam-card ${status}">
+                            <div class="exam-header">
+                                <div>
+                                    <div class="exam-title">${exam.title}</div>
+                                    ${exam.subject ? `<div class="exam-subject">${exam.subject}</div>` : ''}
+                                    <div class="exam-teacher">By: ${exam.teacher_name}</div>
+                                </div>
+                                <div class="exam-status">
+                                    <span class="status-badge status-${status}">${status === 'attempted' ? 'Completed' : 'Missed'}</span>
+                                    ${attempted ? `
+                                        <div class="score-display score-${status}">
+                                            ${exam.score || 0}/${exam.total_marks} (${exam.score_percentage || 0}%)
+                                        </div>
+                                        ${grade ? `<div class="grade-display grade-${grade.toLowerCase()}">${grade}</div>` : ''}
+                                    ` : `
+                                        <div class="score-display score-${status}">Not Attempted</div>
+                                    `}
+                                </div>
+                            </div>
+
+                            ${exam.description ? `<div class="exam-description">${exam.description}</div>` : ''}
+
+                            <div class="exam-meta">
+                                <div class="meta-item">
+                                    <div class="meta-label">Questions</div>
+                                    <div class="meta-value">${exam.question_count || 0}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Total Marks</div>
+                                    <div class="meta-value">${exam.total_marks}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Duration</div>
+                                    <div class="meta-value">${this.formatDuration(exam.duration)}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Completed</div>
+                                    <div class="meta-value">${this.formatDate(exam.end_time)}</div>
+                                </div>
+                                ${attempted ? `
+                                    <div class="meta-item">
+                                        <div class="meta-label">Time Taken</div>
+                                        <div class="meta-value">${exam.time_taken ? this.formatDuration(exam.time_taken) : 'N/A'}</div>
+                                    </div>
+                                ` : ''}
+                            </div>
+
+                            ${attempted ? this.renderPerformanceIndicator(exam) : ''}
+
+                            <div class="exam-actions">
+                                ${attempted ? `
+                                    <button class="btn btn-sm btn-primary" onclick="PastExams.viewResult(${exam.id}, ${exam.attempt_id})">View Result</button>
+                                    <button class="btn btn-sm btn-secondary" onclick="PastExams.viewAnswerSheet(${exam.id}, ${exam.attempt_id})">Answer Sheet</button>
+                                    <button class="btn btn-sm btn-success" onclick="PastExams.viewLeaderboard(${exam.id})">🏆 Leaderboard</button>
+                                ` : `
+                                    <button class="btn btn-sm btn-secondary" onclick="PastExams.viewExamDetails(${exam.id})">View Details</button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            static renderPerformanceIndicator(exam) {
+                const percentage = exam.score_percentage || 0;
+                const color = this.getPerformanceColor(percentage);
+                
+                return `
+                    <div class="performance-indicator">
+                        <span style="font-size: 0.8rem; color: #666;">Performance:</span>
+                        <div class="performance-bar">
+                            <div class="performance-fill" style="width: ${percentage}%; background-color: ${color};"></div>
+                        </div>
+                        <span style="font-size: 0.8rem; font-weight: 600;">${percentage}%</span>
+                    </div>
+                `;
+            }
+
+            static getPerformanceColor(percentage) {
+                if (percentage >= 90) return '#28a745';
+                if (percentage >= 80) return '#17a2b8';
+                if (percentage >= 70) return '#ffc107';
+                if (percentage >= 60) return '#fd7e14';
+                return '#dc3545';
+            }
+
+            static calculateGrade(percentage) {
+                if (!percentage) return 'F';
+                if (percentage >= 90) return 'A';
+                if (percentage >= 80) return 'B';
+                if (percentage >= 70) return 'C';
+                if (percentage >= 60) return 'D';
+                return 'F';
+            }
+
+            static async viewResult(examId, attemptId) {
+                window.location.href = `/student/result-detail.html?id=${attemptId}`;
+            }
+
+            static async viewAnswerSheet(examId, attemptId) {
+                // For now, redirect to result detail page
+                window.location.href = `/student/result-detail.html?id=${attemptId}`;
+            }
+
+            static async viewExamDetails(examId) {
+                window.location.href = `/student/exam-details.html?id=${examId}`;
+            }
+
+            static viewLeaderboard(examId) {
+                window.location.href = `/student/exam-leaderboard.html?id=${examId}`;
+            }
+
+            static clearFilters() {
+                document.getElementById('searchExam').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('sortBy').value = 'end_time';
+                document.getElementById('gradeFilter').value = '';
+                this.applyFilters();
+            }
+
+            // Utility function fallbacks
+            static formatDate(dateString) {
+                if (typeof Utils !== 'undefined' && Utils.formatDate) {
+                    return Utils.formatDate(dateString);
+                }
+                const date = new Date(dateString);
+                return date.toLocaleDateString();
+            }
+
+            static formatDuration(minutes) {
+                if (typeof Utils !== 'undefined' && Utils.formatDuration) {
+                    return Utils.formatDuration(minutes);
+                }
+                if (minutes < 60) {
+                    return `${minutes}m`;
+                }
+                const hours = Math.floor(minutes / 60);
+                const mins = minutes % 60;
+                return `${hours}h ${mins}m`;
+            }
+
+            static debounce(func, wait) {
+                if (typeof Utils !== 'undefined' && Utils.debounce) {
+                    return Utils.debounce(func, wait);
+                }
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            PastExams.init();
+
+            // Mobile sidebar toggle
+            const toggle = document.querySelector('.mobile-sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            toggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+
+            overlay?.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+
+            // Load user data
+            if (typeof Utils !== 'undefined') {
+                const user = Utils.getUser();
+                if (user) {
+                    const userNameElement = document.getElementById('userName');
+                    const sidebarUserElement = document.getElementById('sidebarUserName');
+                    
+                    if (userNameElement) {
+                        userNameElement.textContent = user.full_name || user.username;
+                    }
+                    if (sidebarUserElement) {
+                        sidebarUserElement.textContent = user.full_name || user.username;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

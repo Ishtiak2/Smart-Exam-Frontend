@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Details - SmartExam</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .exam-details-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .exam-info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+        }
+
+        .exam-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .exam-description {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .exam-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .meta-value {
+            color: #666;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-missed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-ended {
+            background: #e2e3e5;
+            color: #495057;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .questions-info {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.75rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 2rem;
+            color: #dc3545;
+            background: #f8d7da;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="exam-details-container">
+        <header>
+            <h1>📋 Exam Details</h1>
+        </header>
+
+        <div id="loadingState" class="loading">
+            Loading exam details...
+        </div>
+
+        <div id="errorState" class="error" style="display: none;">
+            <!-- Error message will be shown here -->
+        </div>
+
+        <div id="examContent" style="display: none;">
+            <div class="exam-info-card">
+                <div class="exam-title" id="examTitle">Loading...</div>
+                <div class="exam-description" id="examDescription"></div>
+                
+                <div class="exam-meta-grid">
+                    <div class="meta-item">
+                        <div class="meta-label">Teacher:</div>
+                        <div class="meta-value" id="teacherName">--</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Duration:</div>
+                        <div class="meta-value" id="examDuration">--</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Total Questions:</div>
+                        <div class="meta-value" id="questionCount">--</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Total Marks:</div>
+                        <div class="meta-value" id="totalMarks">--</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Start Time:</div>
+                        <div class="meta-value" id="startTime">--</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">End Time:</div>
+                        <div class="meta-value" id="endTime">--</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center;">
+                    <span id="examStatus" class="status-badge">Loading...</span>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="past-exams.html" class="btn btn-secondary">
+                        ← Back to Past Exams
+                    </a>
+                </div>
+            </div>
+
+            <div class="questions-info">
+                <div class="info-section">
+                    <div class="info-title">About This Exam</div>
+                    <p>This exam was part of your past examinations. You can view the details above to understand what topics were covered and the exam format.</p>
+                </div>
+
+                <div class="info-section">
+                    <div class="info-title">Exam Instructions</div>
+                    <ul>
+                        <li>This was a timed examination</li>
+                        <li>All questions were multiple choice</li>
+                        <li>Each question had one correct answer</li>
+                        <li>Negative marking may have been applied</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        let examId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Auth.checkAuth();
+            initializeExamDetails();
+        });
+
+        async function initializeExamDetails() {
+            try {
+                // Get exam ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                examId = urlParams.get('id');
+
+                if (!examId) {
+                    showError('No exam specified');
+                    return;
+                }
+
+                await loadExamDetails();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showError('Error loading exam details');
+            }
+        }
+
+        async function loadExamDetails() {
+            try {
+                showLoading();
+                
+                // Try to get exam details from the past exams API
+                const response = await Utils.get('/student/exams/past');
+                const pastExams = response.exams || [];
+                
+                const exam = pastExams.find(e => e.id == examId);
+                
+                if (!exam) {
+                    showError('Exam not found or you do not have access to this exam');
+                    return;
+                }
+
+                displayExamDetails(exam);
+            } catch (error) {
+                console.error('Error loading exam details:', error);
+                showError('Failed to load exam details. Please try again.');
+            }
+        }
+
+        function displayExamDetails(exam) {
+            // Update exam information
+            document.getElementById('examTitle').textContent = exam.title;
+            document.getElementById('examDescription').textContent = exam.description || 'No description provided';
+            document.getElementById('teacherName').textContent = exam.teacher_name;
+            document.getElementById('examDuration').textContent = `${exam.duration} minutes`;
+            document.getElementById('questionCount').textContent = exam.question_count || 0;
+            document.getElementById('totalMarks').textContent = exam.total_marks || 0;
+            document.getElementById('startTime').textContent = Utils.formatDateTime(exam.start_time);
+            document.getElementById('endTime').textContent = Utils.formatDateTime(exam.end_time);
+
+            // Update exam status
+            const statusElement = document.getElementById('examStatus');
+            const now = new Date();
+            const endTime = new Date(exam.end_time);
+            
+            if (exam.attempted) {
+                statusElement.textContent = 'Completed';
+                statusElement.className = 'status-badge status-available';
+            } else if (endTime < now) {
+                statusElement.textContent = 'Missed';
+                statusElement.className = 'status-badge status-missed';
+            } else {
+                statusElement.textContent = 'Ended';
+                statusElement.className = 'status-badge status-ended';
+            }
+
+            showContent();
+        }
+
+        function showLoading() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('errorState').style.display = 'none';
+            document.getElementById('examContent').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'block';
+            document.getElementById('errorState').textContent = message;
+            document.getElementById('examContent').style.display = 'none';
+        }
+
+        function showContent() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('errorState').style.display = 'none';
+            document.getElementById('examContent').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

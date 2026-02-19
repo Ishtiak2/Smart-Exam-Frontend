@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Leaderboard - SmartExam</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .leaderboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .exam-info {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+        }
+
+        .your-position {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .position-rank {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .position-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .leaderboard-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+        }
+
+        .rank-2 {
+            background: linear-gradient(45deg, #C0C0C0, #A9A9A9);
+        }
+
+        .rank-3 {
+            background: linear-gradient(45deg, #CD7F32, #B87333);
+        }
+
+        .rank-other {
+            background: #6c757d;
+        }
+
+        .current-student {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .score-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .score-excellent { background: #d4edda; color: #155724; }
+        .score-good { background: #cce7ff; color: #004085; }
+        .score-average { background: #fff3cd; color: #856404; }
+        .score-poor { background: #f8d7da; color: #721c24; }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .countdown-message {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="leaderboard-container">
+        <header>
+            <h1>🏆 Exam Leaderboard</h1>
+            <div class="action-buttons">
+                <a href="results.html" class="btn btn-secondary">
+                    ← Back to Results
+                </a>
+            </div>
+        </header>
+
+        <div id="countdownMessage" class="countdown-message" style="display: none;">
+            <!-- Countdown message will appear here if exam hasn't ended -->
+        </div>
+
+        <div class="exam-info" id="examInfo" style="display: none;">
+            <!-- Exam info will be populated here -->
+        </div>
+
+        <div class="your-position" id="yourPosition" style="display: none;">
+            <!-- Student's position will be populated here -->
+        </div>
+
+        <div class="leaderboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Time Taken</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            Loading leaderboard...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        let examId = null;
+        let currentStudentId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Auth.checkAuth();
+            currentStudentId = Utils.getUser().id;
+            initializeLeaderboard();
+        });
+
+        async function initializeLeaderboard() {
+            try {
+                // Get exam ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                examId = urlParams.get('id') || urlParams.get('exam_id');
+
+                if (!examId) {
+                    Utils.showError('No exam specified');
+                    window.location.href = '/student/results.html';
+                    return;
+                }
+
+                await loadLeaderboard();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                Utils.showError('Error loading leaderboard');
+            }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const response = await Utils.get(`/student/exams/${examId}/leaderboard`);
+                
+                const { exam, leaderboard, student_rank, total_participants } = response;
+
+                displayExamInfo(exam);
+                displayYourPosition(student_rank, total_participants);
+                displayLeaderboard(leaderboard);
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                
+                if (error.message.includes('available after exam ends')) {
+                    showCountdownMessage(error);
+                } else if (error.message.includes('not participate')) {
+                    showNotParticipatedMessage();
+                } else {
+                    Utils.showError('Error loading leaderboard data');
+                }
+                
+                document.getElementById('leaderboardBody').innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: #dc3545;">
+                            ${error.message || 'Error loading leaderboard. Please try again.'}
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function showCountdownMessage(error) {
+            const countdownDiv = document.getElementById('countdownMessage');
+            countdownDiv.style.display = 'block';
+            countdownDiv.innerHTML = `
+                <h4>🕐 Leaderboard Not Available Yet</h4>
+                <p>The leaderboard will be available after the exam ends.</p>
+                <p>Please wait until the exam time is over to see the results.</p>
+            `;
+        }
+
+        function showNotParticipatedMessage() {
+            document.getElementById('leaderboardBody').innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 2rem;">
+                        <h4>You didn't participate in this exam</h4>
+                        <p>You need to take the exam to see the leaderboard.</p>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function displayExamInfo(exam) {
+            const examInfo = document.getElementById('examInfo');
+            examInfo.style.display = 'block';
+            examInfo.innerHTML = `
+                <h2>${exam.title}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">${exam.description}</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div><strong>Duration:</strong> ${exam.duration} minutes</div>
+                    <div><strong>Total Marks:</strong> ${exam.total_marks}</div>
+                    <div><strong>Exam Ended:</strong> ${Utils.formatDateTime(exam.end_time)}</div>
+                </div>
+            `;
+        }
+
+        function displayYourPosition(studentRank, totalParticipants) {
+            const yourPosition = document.getElementById('yourPosition');
+            
+            if (!studentRank) return;
+
+            yourPosition.style.display = 'block';
+            
+            const getRankSuffix = (rank) => {
+                if (rank % 10 === 1 && rank % 100 !== 11) return 'st';
+                if (rank % 10 === 2 && rank % 100 !== 12) return 'nd';
+                if (rank % 10 === 3 && rank % 100 !== 13) return 'rd';
+                return 'th';
+            };
+
+            yourPosition.innerHTML = `
+                <h3>Your Position</h3>
+                <div class="position-rank">${studentRank.rank}${getRankSuffix(studentRank.rank)}</div>
+                <p>Out of ${totalParticipants} participants</p>
+                <div class="position-details">
+                    <div class="detail-item">
+                        <div class="detail-value">${studentRank.score}/${studentRank.exam_total_marks}</div>
+                        <div>Your Score</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">${studentRank.percentage}%</div>
+                        <div>Percentage</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-value">${studentRank.time_taken_formatted}</div>
+                        <div>Time Taken</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayLeaderboard(leaderboard) {
+            const tbody = document.getElementById('leaderboardBody');
+
+            if (leaderboard.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem;">
+                            <h4>No results available yet</h4>
+                            <p>Wait for other students to complete the exam.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = leaderboard.map(entry => {
+                const rankClass = entry.rank <= 3 ? `rank-${entry.rank}` : 'rank-other';
+                const scoreClass = 
+                    entry.percentage >= 90 ? 'score-excellent' :
+                    entry.percentage >= 70 ? 'score-good' :
+                    entry.percentage >= 50 ? 'score-average' : 'score-poor';
+
+                const isCurrentStudent = entry.student_id === currentStudentId;
+                const rowClass = isCurrentStudent ? 'current-student' : '';
+
+                return `
+                    <tr class="${rowClass}">
+                        <td>
+                            <div class="rank-badge ${rankClass}">
+                                ${entry.rank}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">
+                                ${entry.student_name}
+                                ${isCurrentStudent ? ' (You)' : ''}
+                            </div>
+                        </td>
+                        <td>${entry.score}/${entry.exam_total_marks}</td>
+                        <td>
+                            <span class="score-badge ${scoreClass}">
+                                ${entry.percentage}%
+                            </span>
+                        </td>
+                        <td>${entry.time_taken_formatted}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Leaderboard - SmartExam</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .leaderboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .exam-info {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+        }
+
+        .leaderboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .leaderboard-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .leaderboard-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            color: white;
+        }
+
+        .rank-1 {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+        }
+
+        .rank-2 {
+            background: linear-gradient(45deg, #C0C0C0, #A9A9A9);
+        }
+
+        .rank-3 {
+            background: linear-gradient(45deg, #CD7F32, #B87333);
+        }
+
+        .rank-other {
+            background: #6c757d;
+        }
+
+        .score-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: bold;
+        }
+
+        .score-excellent { background: #d4edda; color: #155724; }
+        .score-good { background: #cce7ff; color: #004085; }
+        .score-average { background: #fff3cd; color: #856404; }
+        .score-poor { background: #f8d7da; color: #721c24; }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="leaderboard-container">
+        <header>
+            <h1>📊 Exam Leaderboard</h1>
+            <div class="action-buttons">
+                <a href="exam-results.html" class="btn btn-secondary" id="backToResults">
+                    ← Back to Results
+                </a>
+                <button onclick="refreshLeaderboard()" class="btn btn-primary">
+                    🔄 Refresh
+                </button>
+            </div>
+        </header>
+
+        <div class="exam-info" id="examInfo" style="display: none;">
+            <!-- Exam info will be populated here -->
+        </div>
+
+        <div class="leaderboard-stats" id="leaderboardStats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-number" id="totalParticipants">0</div>
+                <div>Total Participants</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="averageScore">0%</div>
+                <div>Average Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topScore">0%</div>
+                <div>Top Score</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="fastestTime">--</div>
+                <div>Fastest Time</div>
+            </div>
+        </div>
+
+        <div class="leaderboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Student</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Time Taken</th>
+                        <th>Submitted At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem;">
+                            Loading leaderboard...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        let examId = null;
+        let leaderboardData = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Auth.checkAuth();
+            initializeLeaderboard();
+        });
+
+        async function initializeLeaderboard() {
+            try {
+                // Get exam ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                examId = urlParams.get('id') || urlParams.get('exam_id');
+
+                if (!examId) {
+                    Utils.showError('No exam specified');
+                    window.location.href = '/teacher/exams.html';
+                    return;
+                }
+
+                // Update back button link
+                document.getElementById('backToResults').href = `exam-results.html?id=${examId}`;
+
+                await loadLeaderboard();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                Utils.showError('Error loading leaderboard');
+            }
+        }
+
+        async function loadLeaderboard() {
+            try {
+                const response = await Utils.get(`/teacher/exams/${examId}/leaderboard`);
+                
+                const { exam, leaderboard, total_participants } = response;
+                leaderboardData = leaderboard;
+
+                displayExamInfo(exam);
+                displayStats(leaderboard, total_participants);
+                displayLeaderboard(leaderboard);
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                Utils.showError('Error loading leaderboard data');
+                
+                document.getElementById('leaderboardBody').innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: #dc3545;">
+                            Error loading leaderboard. Please refresh the page.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function displayExamInfo(exam) {
+            const examInfo = document.getElementById('examInfo');
+            examInfo.style.display = 'block';
+            examInfo.innerHTML = `
+                <h2>${exam.title}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">${exam.description}</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div><strong>Duration:</strong> ${exam.duration} minutes</div>
+                    <div><strong>Total Marks:</strong> ${exam.total_marks}</div>
+                    <div><strong>Start Time:</strong> ${Utils.formatDateTime(exam.start_time)}</div>
+                    <div><strong>End Time:</strong> ${Utils.formatDateTime(exam.end_time)}</div>
+                </div>
+            `;
+        }
+
+        function displayStats(leaderboard, totalParticipants) {
+            const stats = document.getElementById('leaderboardStats');
+            stats.style.display = 'grid';
+
+            const totalScore = leaderboard.reduce((sum, entry) => sum + entry.percentage, 0);
+            const averageScore = totalParticipants > 0 ? Math.round(totalScore / totalParticipants) : 0;
+            const topScore = leaderboard.length > 0 ? leaderboard[0].percentage : 0;
+            const fastestTime = leaderboard.length > 0 ? leaderboard[0].time_taken_formatted : '--';
+
+            document.getElementById('totalParticipants').textContent = totalParticipants;
+            document.getElementById('averageScore').textContent = averageScore + '%';
+            document.getElementById('topScore').textContent = topScore + '%';
+            document.getElementById('fastestTime').textContent = fastestTime;
+        }
+
+        function displayLeaderboard(leaderboard) {
+            const tbody = document.getElementById('leaderboardBody');
+
+            if (leaderboard.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <h3>No participants yet</h3>
+                            <p>Students haven't completed this exam yet.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = leaderboard.map(entry => {
+                const rankClass = entry.rank <= 3 ? `rank-${entry.rank}` : 'rank-other';
+                const scoreClass = 
+                    entry.percentage >= 90 ? 'score-excellent' :
+                    entry.percentage >= 70 ? 'score-good' :
+                    entry.percentage >= 50 ? 'score-average' : 'score-poor';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="rank-badge ${rankClass}">
+                                ${entry.rank}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-weight: 600;">${entry.student_name}</div>
+                            <div style="color: #666; font-size: 0.875rem;">${entry.student_email}</div>
+                        </td>
+                        <td>${entry.score}/${entry.exam_total_marks}</td>
+                        <td>
+                            <span class="score-badge ${scoreClass}">
+                                ${entry.percentage}%
+                            </span>
+                        </td>
+                        <td>${entry.time_taken_formatted}</td>
+                        <td>${Utils.formatDateTime(entry.submitted_at)}</td>
+                        <td>
+                            <button onclick="viewStudentResult(${entry.student_id})" class="btn btn-primary btn-sm">
+                                View Details
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewStudentResult(studentId) {
+            window.location.href = `/teacher/exam-results.html?id=${examId}#student-${studentId}`;
+        }
+
+        function refreshLeaderboard() {
+            loadLeaderboard();
+        }
+    </script>
+</body>
+</html>

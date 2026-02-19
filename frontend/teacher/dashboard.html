@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            color: white;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .user-profile-card {
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border: 3px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .user-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-role {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.7);
+            background: rgba(255,255,255,0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav-item {
+            margin: 0;
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1.2rem 1.5rem;
+            text-decoration: none;
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .sidebar-nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .sidebar-nav-link.active {
+            background: linear-gradient(90deg, rgba(52,152,219,0.2) 0%, transparent 100%);
+            color: white;
+            border-left-color: #3498db;
+            box-shadow: inset 0 0 20px rgba(52,152,219,0.1);
+        }
+
+        .sidebar-nav-icon {
+            margin-right: 1rem;
+            font-size: 1.25rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(231,76,60,0.3);
+        }
+
+        .main-dashboard {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            background: transparent;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0 0 0.5rem 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dashboard-subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.success::before {
+            background: linear-gradient(90deg, #2ecc71 0%, #27ae60 100%);
+        }
+
+        .stat-card.warning::before {
+            background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .stat-card.info::before {
+            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #2c3e50;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .quick-action-btn:hover::before {
+            left: 100%;
+        }
+
+        .quick-action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            color: #667eea;
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-right: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .quick-action-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .dashboard-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem;
+            border-bottom: 1px solid #ecf0f1;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .section-body {
+            padding: 2rem;
+        }
+
+        .exam-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border: 1px solid #ecf0f1;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .exam-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #3498db;
+        }
+
+        .exam-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .exam-meta {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-upcoming {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            color: #6a1b9a;
+            border: 1px solid #ce93d8;
+        }
+
+        .status-draft {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            color: #ef6c00;
+            border: 1px solid #ffcc02;
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(149,165,166,0.3);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #839496 0%, #6d7a7b 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46,204,113,0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #26b65e 0%, #219a52 100%);
+            transform: translateY(-2px);
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        /* Dashboard Header Styles */
+        .dashboard-top-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+        }
+
+        .dashboard-top-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .dashboard-nav-links {
+            display: flex;
+            gap: 1rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        .dashboard-user-name {
+            color: white;
+            font-weight: 500;
+        }
+
+        .dashboard-logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Adjust main content for fixed header */
+        .dashboard-container {
+            margin-top: 70px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 1000;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-dashboard {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .dashboard-header {
+                padding: 1.5rem;
+                text-align: center;
+            }
+
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-subtitle {
+                font-size: 1rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+
+            .quick-action-btn {
+                padding: 1.25rem;
+            }
+
+            .quick-action-icon {
+                font-size: 1.8rem;
+                margin-right: 1.25rem;
+            }
+
+            .quick-action-text {
+                font-size: 1rem;
+            }
+
+            .exam-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .exam-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        /* Sidebar overlay for mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+
+        /* Mobile header improvements */
+        .mobile-sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-top-header">
+        <div class="dashboard-top-header-content">
+            <div class="dashboard-logo">SmartExam</div>
+            <button class="mobile-sidebar-toggle">☰</button>
+            <nav class="dashboard-nav">
+                <ul class="dashboard-nav-links">
+                    <li><span class="dashboard-user-name">Teacher</span></li>
+                    <li><button class="dashboard-logout-btn" onclick="logout()">Logout</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name">Teacher</div>
+                    <div class="user-role">Teacher</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/dashboard.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/create-exam.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon">➕</span>
+                            Create Exam
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            My Exams
+                        </a>
+                    </li>
+                   
+                   
+                   
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-dashboard">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Teacher Dashboard</h1>
+                <p class="dashboard-subtitle">Manage exams and view student performance</p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <!-- Stats will be loaded here -->
+            </div>
+
+            <div class="quick-actions">
+                <a href="/teacher/create-exam.html" class="quick-action-btn">
+                    <div class="quick-action-text">Create New Exam</div>
+                </a>
+                <a href="/teacher/exams.html" class="quick-action-btn">
+                    <span class="quick-action-text">Manage Exams</span>
+                </a>
+               
+            </div>
+
+            <div class="dashboard-section">
+                <div class="section-header">
+                    <h3 class="section-title">Recent Exams</h3>
+                    <a href="/teacher/exams.html" class="btn btn-sm btn-primary">View All</a>
+                </div>
+                <div class="section-body">
+                    <div id="recentExams">
+                        <!-- Recent exams will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        class TeacherDashboard {
+            static async loadDashboard() {
+                try {
+                    // Show loading animation
+                    this.showLoadingState();
+                    
+                    const data = await Utils.get('/teacher/dashboard');
+                    
+                    this.renderStats(data.summary);
+                    this.renderRecentExams(data.recentExams);
+                    
+                    // Hide loading animation
+                    this.hideLoadingState();
+                } catch (error) {
+                    console.error('Dashboard load error:', error);
+                    this.showErrorState();
+                } finally {
+                    this.hideLoadingState();
+                }
+            }
+
+            static showLoadingState() {
+                const statsGrid = document.getElementById('statsGrid');
+                const recentExams = document.getElementById('recentExams');
+                
+                statsGrid.innerHTML = `
+                    <div class="stat-card"><div class="loading-skeleton"></div></div>
+                    <div class="stat-card"><div class="loading-skeleton"></div></div>
+                    <div class="stat-card"><div class="loading-skeleton"></div></div>
+                    <div class="stat-card"><div class="loading-skeleton"></div></div>
+                `;
+                
+                recentExams.innerHTML = '<div class="loading-state"> Loading dashboard data...</div>';
+            }
+
+            static hideLoadingState() {
+                // Loading states are replaced by actual content
+            }
+
+            static showErrorState() {
+                const statsGrid = document.getElementById('statsGrid');
+                const recentExams = document.getElementById('recentExams');
+                
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">-</div>
+                        <div class="stat-label">Total Exams</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-number">-</div>
+                        <div class="stat-label">Upcoming Exams</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-number">-</div>
+                        <div class="stat-label">Past Exams</div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-number">-</div>
+                        <div class="stat-label">Assigned Students</div>
+                    </div>
+                `;
+                
+                recentExams.innerHTML = `
+                    <div class="empty-state">
+                        <p style="color: #e74c3c;">⚠️ Unable to load dashboard data. Please refresh the page.</p>
+                    </div>
+                `;
+            }
+
+            static renderStats(stats) {
+                const statsGrid = document.getElementById('statsGrid');
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalExams || 0}</div>
+                        <div class="stat-label">Total Exams</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-number">${stats.upcomingExams || 0}</div>
+                        <div class="stat-label">Upcoming Exams</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-number">${stats.pastExams || 0}</div>
+                        <div class="stat-label">Past Exams</div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-number">${stats.assignedStudents || 0}</div>
+                        <div class="stat-label">Assigned Students</div>
+                    </div>
+                `;
+            }
+
+            static renderRecentExams(exams) {
+                const container = document.getElementById('recentExams');
+                
+                if (!exams || exams.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+                            <h3 style="color: #2c3e50; margin-bottom: 1rem;">No Exams Created Yet</h3>
+                            <p style="color: #7f8c8d; margin-bottom: 2rem;">Start by creating your first exam to see it here.</p>
+                            <a href="/teacher/create-exam.html" class="btn btn-primary">
+                                Create Your First Exam
+                            </a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = exams.map(exam => {
+                    const now = new Date();
+                    const startTime = new Date(exam.start_time);
+                    const endTime = new Date(exam.end_time);
+                    
+                    let status = 'draft';
+                    let statusText = 'Draft';
+                    
+                    if (now < startTime) {
+                        status = 'upcoming';
+                        statusText = 'Upcoming';
+                    } else if (now <= endTime) {
+                        status = 'active';
+                        statusText = 'Active';
+                    } else {
+                        status = 'completed';
+                        statusText = 'Completed';
+                    }
+
+                    return `
+                        <div class="exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">${exam.title || 'Untitled Exam'}</div>
+                                <div class="exam-meta">
+                                    <span class="status-badge status-${status}">${statusText}</span>
+                                    ${exam.question_count || 0} questions • ${exam.total_marks || 0} marks
+                                    <br>
+                                    <small>${Utils.formatDateTime(exam.start_time)} - ${Utils.formatDateTime(exam.end_time)}</small>
+                                </div>
+                            </div>
+                            <div class="exam-actions">
+                                <a href="/teacher/exam-details.html?id=${exam.id}" class="btn btn-sm btn-secondary">View</a>
+                                ${status === 'upcoming' || status === 'draft' ? `<a href="/teacher/edit-exam.html?id=${exam.id}" class="btn btn-sm btn-primary">Edit</a>` : ''}
+                                ${status === 'completed' ? `<a href="/teacher/exam-results.html?id=${exam.id}" class="btn btn-sm btn-success">Results</a>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            static initMobileControls() {
+                const toggle = document.querySelector('.mobile-sidebar-toggle');
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+
+                if (toggle && sidebar && overlay) {
+                    toggle.addEventListener('click', () => {
+                        sidebar.classList.toggle('show');
+                        overlay.classList.toggle('show');
+                    });
+
+                    overlay.addEventListener('click', () => {
+                        sidebar.classList.remove('show');
+                        overlay.classList.remove('show');
+                    });
+                }
+            }
+
+            static updateUserInfo() {
+                const user = Utils.getUser();
+                if (user) {
+                    // Update all user name elements
+                    document.querySelectorAll('.user-name').forEach(el => {
+                        el.textContent = user.full_name || 'Teacher';
+                    });
+                    
+                    // Update user avatar
+                    const avatar = document.querySelector('.user-avatar');
+                    if (avatar && user.full_name) {
+                        const initials = user.full_name
+                            .split(' ')
+                            .map(name => name.charAt(0))
+                            .join('')
+                            .toUpperCase()
+                            .substring(0, 2);
+                        avatar.textContent = initials;
+                    }
+                }
+            }
+        }
+
+        // Authentication check and initialization
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Check authentication
+                if (!Utils.isAuthenticated()) {
+                    console.log('User not authenticated, redirecting to login');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const user = Utils.getUser();
+                if (!user || user.role !== 'teacher') {
+                    console.log('User is not a teacher, redirecting to login');
+                    Utils.showError('Access denied. Teacher role required.');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                    return;
+                }
+
+                // Update user info in UI
+                TeacherDashboard.updateUserInfo();
+                
+                // Initialize mobile controls
+                TeacherDashboard.initMobileControls();
+                
+                // Load dashboard data
+                await TeacherDashboard.loadDashboard();
+                
+            } catch (error) {
+                console.error('Dashboard initialization error:', error);
+                Utils.showError('Failed to initialize dashboard. Please refresh the page.');
+            }
+        });
+
+        // Logout functionality
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                Utils.logout();
+            }
+        }
+    </script>
+
+    <style>
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            height: 60px;
+            border-radius: 8px;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #7f8c8d;
+        }
+
+        .loading-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+    </style>
+</body>
+</html>

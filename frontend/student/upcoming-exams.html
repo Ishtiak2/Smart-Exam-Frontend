@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Exams - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .exam-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .exam-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .exam-subject {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .exam-teacher {
+            color: #667eea;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .exam-status {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-upcoming {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-available {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .exam-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .exam-description {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .countdown-timer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 500;
+            color: #856404;
+        }
+
+        .timer-label {
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .timer-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .exam-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .btn-start-exam {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-start-exam:hover {
+            background: #218838;
+        }
+
+        .btn-start-exam:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .exam-instructions {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .instructions-title {
+            font-weight: 600;
+            color: #1976d2;
+            margin-bottom: 0.5rem;
+        }
+
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .instructions-list li {
+            padding: 0.25rem 0;
+            color: #555;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .instructions-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #1976d2;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">SmartExam</div>
+                <button class="mobile-sidebar-toggle">☰</button>
+                <nav>
+                    <ul class="nav-links">
+                        <li><span class="user-name" id="userName">Student</span></li>
+                        <li><a href="#" class="logout-btn" onclick="logout()">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name" id="sidebarUserName">Student</div>
+                    <div class="user-role">Student</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/student/dashboard.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/upcoming-exams.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon"></span>
+                            Upcoming Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/past-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Past Exams
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-dashboard">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Upcoming Exams</h1>
+                <p class="dashboard-subtitle">View and take your scheduled examinations</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="searchExam">Search Exams</label>
+                        <input type="text" id="searchExam" class="form-control" placeholder="Search by title or subject...">
+                    </div>
+                    <div class="form-group">
+                        <label for="sortBy">Sort By</label>
+                        <select id="sortBy" class="form-control">
+                            <option value="start_time">Start Time</option>
+                            <option value="title">Title</option>
+                            <option value="subject">Subject</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusFilter">Filter by Status</label>
+                        <select id="statusFilter" class="form-control">
+                            <option value="">All</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="available">Available Now</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exams Grid -->
+            <div id="examsContainer" class="exam-grid">
+                <!-- Exams will be loaded here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+                <h3>No Upcoming Exams</h3>
+                <p>You don't have any scheduled exams at the moment.</p>
+                <a href="/student/dashboard.html" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        class UpcomingExams {
+            static exams = [];
+            static filteredExams = [];
+            static timers = {};
+
+            static async init() {
+                // Check authentication
+                if (!Utils.isAuthenticated() || Utils.getUserRole() !== 'student') {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                await this.loadExams();
+                this.setupFilters();
+                this.renderExams();
+                this.startTimers();
+            }
+
+            static async loadExams() {
+                try {
+                    const response = await fetch('/api/student/exams/upcoming', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${Utils.getToken()}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to load upcoming exams');
+                    }
+
+                    const data = await response.json();
+                    this.exams = data.exams || [];
+                    this.filteredExams = [...this.exams];
+                } catch (error) {
+                    console.error('Load exams error:', error);
+                    alert('Failed to load upcoming exams: ' + error.message);
+                    this.exams = [];
+                    this.filteredExams = [];
+                }
+            }
+
+            static setupFilters() {
+                const searchExam = document.getElementById('searchExam');
+                const sortBy = document.getElementById('sortBy');
+                const statusFilter = document.getElementById('statusFilter');
+
+                searchExam.addEventListener('input', Utils.debounce(() => this.applyFilters(), 300));
+                sortBy.addEventListener('change', () => this.applyFilters());
+                statusFilter.addEventListener('change', () => this.applyFilters());
+            }
+
+            static applyFilters() {
+                const searchTerm = document.getElementById('searchExam').value.toLowerCase();
+                const sortBy = document.getElementById('sortBy').value;
+                const statusFilter = document.getElementById('statusFilter').value;
+
+                this.filteredExams = this.exams.filter(exam => {
+                    const status = this.getExamStatus(exam);
+                    const matchesStatus = !statusFilter || status === statusFilter;
+                    const matchesSearch = !searchTerm || 
+                        exam.title.toLowerCase().includes(searchTerm) ||
+                        (exam.subject && exam.subject.toLowerCase().includes(searchTerm));
+                    
+                    return matchesStatus && matchesSearch;
+                });
+
+                // Sort exams
+                this.filteredExams.sort((a, b) => {
+                    switch (sortBy) {
+                        case 'title':
+                            return a.title.localeCompare(b.title);
+                        case 'subject':
+                            return (a.subject || '').localeCompare(b.subject || '');
+                        default:
+                            return new Date(a.start_time) - new Date(b.start_time);
+                    }
+                });
+
+                this.renderExams();
+            }
+
+            static renderExams() {
+                const container = document.getElementById('examsContainer');
+                const emptyState = document.getElementById('emptyState');
+
+                if (this.filteredExams.length === 0) {
+                    container.style.display = 'none';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                container.style.display = 'grid';
+                emptyState.style.display = 'none';
+
+                container.innerHTML = this.filteredExams.map(exam => {
+                    const status = this.getExamStatus(exam);
+                    const hasAttempt = exam.attempt_id && exam.attempt_status;
+                    const canStart = status === 'available' && !hasAttempt;
+                    
+                    return `
+                        <div class="exam-card" data-exam-id="${exam.id}">
+                            <div class="exam-header">
+                                <div>
+                                    <div class="exam-title">${exam.title}</div>
+                                    ${exam.subject ? `<div class="exam-subject">${exam.subject}</div>` : ''}
+                                    <div class="exam-teacher">By: ${exam.teacher_name}</div>
+                                </div>
+                                <div class="exam-status">
+                                    <span class="status-badge status-${status}">${status === 'available' ? 'Available Now' : 'Upcoming'}</span>
+                                </div>
+                            </div>
+
+                            ${status === 'upcoming' ? this.renderCountdown(exam) : ''}
+
+                            ${exam.description ? `<div class="exam-description">${exam.description}</div>` : ''}
+
+                            <div class="exam-meta">
+                                <div class="meta-item">
+                                    <div class="meta-label">Questions</div>
+                                    <div class="meta-value">${exam.question_count || 0}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Total Marks</div>
+                                    <div class="meta-value">${exam.total_marks}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Duration</div>
+                                    <div class="meta-value">${exam.duration} min</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">Start Time</div>
+                                    <div class="meta-value">${Utils.formatDateTime(exam.start_time)}</div>
+                                </div>
+                                <div class="meta-item">
+                                    <div class="meta-label">End Time</div>
+                                    <div class="meta-value">${Utils.formatDateTime(exam.end_time)}</div>
+                                </div>
+                            </div>
+
+                            ${canStart ? this.renderExamInstructions() : ''}
+
+                            <div class="exam-actions">
+                                <button class="btn btn-secondary btn-sm" onclick="UpcomingExams.viewExamDetails(${exam.id})">View Details</button>
+                                ${hasAttempt && exam.attempt_status === 'in_progress' ? 
+                                    `<button class="btn btn-primary" onclick="UpcomingExams.continueExam(${exam.id}, ${exam.attempt_id})">Continue Exam</button>` :
+                                    hasAttempt && exam.attempt_status === 'completed' ?
+                                        `<span class="btn btn-success btn-sm">Completed</span>` :
+                                        `<button class="btn-start-exam" 
+                                                ${!canStart ? 'disabled' : ''} 
+                                                onclick="UpcomingExams.startExam(${exam.id})">
+                                            ${canStart ? 'Start Exam' : status === 'upcoming' ? 'Not Available Yet' : 'Cannot Start'}
+                                        </button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            static renderCountdown(exam) {
+                const examId = exam.id;
+                return `
+                    <div class="countdown-timer" id="countdown-${examId}">
+                        <div class="timer-label">Starts in:</div>
+                        <div class="timer-value" id="timer-value-${examId}">Calculating...</div>
+                    </div>
+                `;
+            }
+
+            static renderExamInstructions() {
+                return `
+                    <div class="exam-instructions">
+                        <div class="instructions-title">Exam Instructions:</div>
+                        <ul class="instructions-list">
+                            <li>Read all questions carefully before answering</li>
+                            <li>You can navigate between questions using the navigation panel</li>
+                            <li>Your answers are automatically saved</li>
+                            <li>Submit the exam before time runs out</li>
+                            <li>Once submitted, you cannot change your answers</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            static getExamStatus(exam) {
+                const now = new Date();
+                const startTime = new Date(exam.start_time);
+                const endTime = new Date(exam.end_time);
+
+                if (now >= startTime && now <= endTime) return 'available';
+                if (now < startTime) return 'upcoming';
+                return 'completed';
+            }
+
+            static startTimers() {
+                // Clear existing timers
+                Object.values(this.timers).forEach(timer => clearInterval(timer));
+                this.timers = {};
+
+                this.filteredExams.forEach(exam => {
+                    if (this.getExamStatus(exam) === 'upcoming') {
+                        this.timers[exam.id] = setInterval(() => {
+                            this.updateCountdown(exam);
+                        }, 1000);
+                        
+                        // Update immediately
+                        this.updateCountdown(exam);
+                    }
+                });
+            }
+
+            static updateCountdown(exam) {
+                const now = new Date();
+                const startTime = new Date(exam.start_time);
+                const timeLeft = startTime - now;
+
+                const timerElement = document.getElementById(`timer-value-${exam.id}`);
+                if (!timerElement) return;
+
+                if (timeLeft <= 0) {
+                    // Exam has started, refresh the page to update status
+                    clearInterval(this.timers[exam.id]);
+                    delete this.timers[exam.id];
+                    location.reload();
+                    return;
+                }
+
+                const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+                let countdownText = '';
+                if (days > 0) {
+                    countdownText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                } else if (hours > 0) {
+                    countdownText = `${hours}h ${minutes}m ${seconds}s`;
+                } else {
+                    countdownText = `${minutes}m ${seconds}s`;
+                }
+
+                timerElement.textContent = countdownText;
+            }
+
+            static async viewExamDetails(examId) {
+                // Show exam details in a modal or navigate to details page
+                alert('Exam details feature will be implemented');
+            }
+
+            static async startExam(examId) {
+                try {
+                    const confirmed = confirm('Are you sure you want to start this exam? Once started, the timer will begin and cannot be paused.');
+                    if (!confirmed) return;
+
+                    // Show loading state
+                    const button = document.querySelector(`[onclick="UpcomingExams.startExam(${examId})"]`);
+                    const originalText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = 'Starting...';
+                    
+                    // Start the exam session
+                    const response = await fetch(`/api/student/exams/${examId}/start`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${Utils.getToken()}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Failed to start exam');
+                    }
+
+                    const data = await response.json();
+                    
+                    // Redirect to exam interface
+                    window.location.href = `/student/take-exam.html?id=${examId}&attempt=${data.attemptId}`;
+                } catch (error) {
+                    console.error('Start exam error:', error);
+                    alert('Failed to start exam: ' + error.message);
+                    
+                    // Reset button
+                    const button = document.querySelector(`[onclick="UpcomingExams.startExam(${examId})"]`);
+                    if (button) {
+                        button.disabled = false;
+                        button.textContent = 'Start Exam';
+                    }
+                }
+            }
+
+            static async continueExam(examId, attemptId) {
+                try {
+                    const confirmed = confirm('Continue your exam attempt?');
+                    if (!confirmed) return;
+
+                    // Redirect to exam interface with existing attempt
+                    window.location.href = `/student/take-exam.html?id=${examId}&attempt=${attemptId}`;
+                } catch (error) {
+                    console.error('Continue exam error:', error);
+                    alert('Failed to continue exam: ' + error.message);
+                }
+            }
+        }
+
+        // Logout function
+        function logout() {
+            Utils.removeToken();
+            Utils.removeUser();
+            window.location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            UpcomingExams.init();
+
+            // Mobile sidebar toggle
+            const toggle = document.querySelector('.mobile-sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            toggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+
+            overlay?.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+
+            // Load user data
+            const user = Utils.getUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.full_name || user.username;
+                document.getElementById('sidebarUserName').textContent = user.full_name || user.username;
+            }
+
+            // Cleanup timers when leaving the page
+            window.addEventListener('beforeunload', () => {
+                Object.values(UpcomingExams.timers).forEach(timer => clearInterval(timer));
+            });
+        });
+    </script>
+</body>
+</html>

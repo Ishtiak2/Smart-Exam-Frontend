@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Results - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .exam-info {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #007bff;
+        }
+
+        .exam-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .exam-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-primary { color: #007bff; }
+        .stat-success { color: #28a745; }
+        .stat-warning { color: #ffc107; }
+        .stat-danger { color: #dc3545; }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .results-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 0.875rem;
+        }
+
+        .student-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .score-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .score-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .score-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .score-average {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .score-poor {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name" id="teacherName">Teacher</div>
+                    <div class="user-role">Teacher</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/dashboard.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/create-exam.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon">➕</span>
+                            Create Exam
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/upcoming-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Upcoming Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/past-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Past Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/teacher/exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            All Exams
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-dashboard">
+            <header class="dashboard-header">
+                <h1>Exam Results</h1>
+                <div class="user-info">
+                    <span id="userFullName">Loading...</span>
+                    <i class="fas fa-user-circle"></i>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <!-- Back to exams -->
+                <div style="margin-bottom: 1rem;">
+                    <a href="/teacher/exams.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Exams
+                    </a>
+                </div>
+
+                <!-- Exam Info -->
+                <div id="examInfo" class="exam-info" style="display: none;">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number stat-primary" id="totalStudents">0</div>
+                        <div class="stat-label">Total Students</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-success" id="averageScore">0%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-warning" id="passRate">0%</div>
+                        <div class="stat-label">Pass Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number stat-danger" id="completionRate">0%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions">
+                    <button onclick="viewLeaderboard()" class="btn btn-primary">
+                        <i class="fas fa-trophy"></i> View Leaderboard
+                    </button>
+                    <button onclick="refreshResults()" class="btn btn-secondary">
+                        <i class="fas fa-refresh"></i> Refresh
+                    </button>
+                    <button onclick="exportResults()" class="btn btn-success">
+                        <i class="fas fa-download"></i> Export Results
+                    </button>
+                    <button onclick="emailResults()" class="btn btn-info">
+                        <i class="fas fa-envelope"></i> Email Results
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="filter-row">
+                        <div class="form-group">
+                            <label for="filterStatus">Status</label>
+                            <select id="filterStatus" onchange="applyFilters()">
+                                <option value="all">All Students</option>
+                                <option value="completed">Completed</option>
+                                <option value="incomplete">Incomplete</option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filterSearch">Search Student</label>
+                            <input type="text" id="filterSearch" placeholder="Enter student name..." onkeyup="applyFilters()">
+                        </div>
+                        <div class="form-group">
+                            <label for="sortBy">Sort By</label>
+                            <select id="sortBy" onchange="applyFilters()">
+                                <option value="score_desc">Score (High to Low)</option>
+                                <option value="score_asc">Score (Low to High)</option>
+                                <option value="name_asc">Name (A-Z)</option>
+                                <option value="name_desc">Name (Z-A)</option>
+                                <option value="time_desc">Submission Time (Latest)</option>
+                                <option value="time_asc">Submission Time (Earliest)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="clearFilters()" class="btn btn-secondary">Clear Filters</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Score Distribution Chart -->
+                <div class="chart-container">
+                    <h3 class="chart-title">Score Distribution</h3>
+                    <div class="chart-placeholder">
+                        Score distribution chart would be displayed here
+                    </div>
+                </div>
+
+                <!-- Results Table -->
+                <div class="results-table">
+                    <div class="table-header">
+                        <h3 class="table-title">Student Results</h3>
+                        <span id="resultCount">0 results</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email</th>
+                                    <th>Score</th>
+                                    <th>Percentage</th>
+                                    <th>Status</th>
+                                    <th>Time Taken</th>
+                                    <th>Submitted At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsTableBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 2rem;">
+                                        Loading results...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <h3>No Results Found</h3>
+                    <p>No student results found for this exam.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let examId = null;
+        let examData = null;
+        let allResults = [];
+        let filteredResults = [];
+
+        // Initialize page
+        async function init() {
+            try {
+                if (!Utils.isAuthenticated()) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const user = Utils.getUser();
+                if (user && user.role !== 'teacher') {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                if (user) {
+                    document.getElementById('teacherName').textContent = user.full_name;
+                    document.getElementById('userFullName').textContent = user.full_name;
+                }
+
+                // Get exam ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                examId = urlParams.get('id') || urlParams.get('exam_id');
+
+                if (!examId) {
+                    Utils.showError('No exam specified');
+                    window.location.href = '/teacher/exams.html';
+                    return;
+                }
+
+                await loadExamData();
+                await loadResults();
+            } catch (error) {
+                console.error('Initialization error:', error);
+                Utils.showError('Error loading page');
+            }
+        }
+
+        // Load exam data
+        async function loadExamData() {
+            try {
+                const response = await Utils.get(`/teacher/exams/${examId}`);
+                examData = response.exam;
+                renderExamInfo();
+            } catch (error) {
+                console.error('Error loading exam data:', error);
+                Utils.showError('Error loading exam data');
+            }
+        }
+
+        // Render exam info
+        function renderExamInfo() {
+            if (!examData) return;
+
+            const examInfo = document.getElementById('examInfo');
+            examInfo.style.display = 'block';
+            examInfo.innerHTML = `
+                <h2 class="exam-title">${examData.title}</h2>
+                <p style="color: #666; margin-bottom: 1rem;">${examData.description}</p>
+                <div class="exam-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        Start: ${Utils.formatDateTime(examData.start_time)}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-times"></i>
+                        End: ${Utils.formatDateTime(examData.end_time)}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        Duration: ${examData.duration} minutes
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-question-circle"></i>
+                        Questions: ${examData.question_count || 0}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-trophy"></i>
+                        Total Marks: ${examData.total_marks || 0}
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-percent"></i>
+                        Pass Mark: ${examData.pass_marks || 0}%
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load results
+        async function loadResults() {
+            try {
+                const response = await Utils.get(`/teacher/exams/${examId}/results`);
+                allResults = response.results || [];
+                filteredResults = [...allResults];
+                
+                updateStats();
+                renderResults();
+            } catch (error) {
+                console.error('Error loading results:', error);
+                Utils.showError('Error loading results');
+                
+                // Show empty state
+                document.getElementById('resultsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2rem; color: #dc3545;">
+                            Error loading results. Please refresh the page.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalStudents = allResults.length;
+            let totalScore = 0;
+            let passCount = 0;
+            let completedCount = 0;
+
+            allResults.forEach(result => {
+                const score = result.score || 0;
+                if (score !== null && score !== undefined) {
+                    totalScore += result.percentage || 0;
+                    completedCount++;
+                    
+                    if ((result.percentage || 0) >= (examData?.pass_marks || 50)) {
+                        passCount++;
+                    }
+                }
+            });
+
+            const averageScore = completedCount > 0 ? Math.round(totalScore / completedCount) : 0;
+            const passRate = completedCount > 0 ? Math.round((passCount / completedCount) * 100) : 0;
+            const completionRate = totalStudents > 0 ? Math.round((completedCount / totalStudents) * 100) : 0;
+
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('averageScore').textContent = averageScore + '%';
+            document.getElementById('passRate').textContent = passRate + '%';
+            document.getElementById('completionRate').textContent = completionRate + '%';
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const filterStatus = document.getElementById('filterStatus').value;
+            const filterSearch = document.getElementById('filterSearch').value.toLowerCase();
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Filter results
+            filteredResults = allResults.filter(result => {
+                const score = result.score || 0;
+                
+                // Status filter
+                if (filterStatus !== 'all') {
+                    switch (filterStatus) {
+                        case 'completed':
+                            if (score === null || score === undefined) return false;
+                            break;
+                        case 'incomplete':
+                            if (score !== null && score !== undefined) return false;
+                            break;
+                        case 'passed':
+                            if (score === null || score === undefined || (result.percentage || 0) < (examData?.pass_marks || 50)) return false;
+                            break;
+                        case 'failed':
+                            if (score === null || score === undefined || (result.percentage || 0) >= (examData?.pass_marks || 50)) return false;
+                            break;
+                    }
+                }
+
+                // Search filter
+                if (filterSearch && !result.student_name.toLowerCase().includes(filterSearch)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            // Sort results
+            filteredResults.sort((a, b) => {
+                switch (sortBy) {
+                    case 'score_desc':
+                        return (b.percentage || 0) - (a.percentage || 0);
+                    case 'score_asc':
+                        return (a.percentage || 0) - (b.percentage || 0);
+                    case 'name_asc':
+                        return a.student_name.localeCompare(b.student_name);
+                    case 'name_desc':
+                        return b.student_name.localeCompare(a.student_name);
+                    case 'time_desc':
+                        return new Date(b.submitted_at || 0) - new Date(a.submitted_at || 0);
+                    case 'time_asc':
+                        return new Date(a.submitted_at || 0) - new Date(b.submitted_at || 0);
+                    default:
+                        return (b.percentage || 0) - (a.percentage || 0);
+                }
+            });
+
+            renderResults();
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('sortBy').value = 'score_desc';
+            filteredResults = [...allResults];
+            renderResults();
+        }
+
+        // Render results
+        function renderResults() {
+            const tbody = document.getElementById('resultsTableBody');
+            const resultCount = document.getElementById('resultCount');
+
+            resultCount.textContent = `${filteredResults.length} result${filteredResults.length !== 1 ? 's' : ''}`;
+
+            if (filteredResults.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2rem;">
+                            No results found with current filters.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredResults.map(result => {
+                const percentage = result.percentage || 0;
+                const score = result.score || 0;
+                const scoreClass = 
+                    percentage >= 90 ? 'score-excellent' :
+                    percentage >= 70 ? 'score-good' :
+                    percentage >= 50 ? 'score-average' : 'score-poor';
+
+                const status = score !== null && score !== undefined ? 
+                    (percentage >= (examData?.pass_marks || 50) ? 'Passed' : 'Failed') : 
+                    'Incomplete';
+
+                const timeTaken = result.time_taken ? formatDuration(result.time_taken) : 'N/A';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="student-name">${result.student_name}</div>
+                        </td>
+                        <td>${result.student_email}</td>
+                        <td>
+                            ${score !== null && score !== undefined ? `${score}/${examData?.total_marks || 0}` : 'N/A'}
+                        </td>
+                        <td>
+                            ${score !== null && score !== undefined ? 
+                                `<span class="score-badge ${scoreClass}">${percentage}%</span>` : 
+                                'N/A'
+                            }
+                        </td>
+                        <td>
+                            <span class="score-badge ${status === 'Passed' ? 'score-excellent' : status === 'Failed' ? 'score-poor' : 'score-average'}">
+                                ${status}
+                            </span>
+                        </td>
+                        <td>${timeTaken}</td>
+                        <td>${result.submitted_at ? Utils.formatDateTime(result.submitted_at) : 'N/A'}</td>
+                        <td>
+                            ${score !== null && score !== undefined ? 
+                                `<button onclick="viewDetailedResult(${result.student_id})" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </button>` :
+                                '<span style="color: #666;">N/A</span>'
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Format duration
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+
+            if (hours > 0) {
+                return `${hours}h ${minutes}m ${secs}s`;
+            } else if (minutes > 0) {
+                return `${minutes}m ${secs}s`;
+            } else {
+                return `${secs}s`;
+            }
+        }
+
+        // View detailed result
+        function viewDetailedResult(studentId) {
+            window.location.href = `/student/result-detail.html?exam_id=${examId}&student_id=${studentId}`;
+        }
+
+        // Refresh results
+        async function refreshResults() {
+            document.getElementById('resultsTableBody').innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem;">
+                        Refreshing results...
+                    </td>
+                </tr>
+            `;
+            await loadResults();
+        }
+
+        // Export results
+        function exportResults() {
+            if (filteredResults.length === 0) {
+                Utils.showError('No results to export');
+                return;
+            }
+
+            // In a real implementation, this would generate and download a CSV/Excel file
+            Utils.showSuccess('Export feature would download results here');
+        }
+
+        // Email results
+        function emailResults() {
+            if (filteredResults.length === 0) {
+                Utils.showError('No results to email');
+                return;
+            }
+
+            // In a real implementation, this would open an email composition interface
+            Utils.showSuccess('Email feature would send results here');
+        }
+
+        // View leaderboard
+        function viewLeaderboard() {
+            window.location.href = `exam-leaderboard.html?id=${examId}`;
+        }
+
+        // Logout function
+        function logout() {
+            Utils.logout();
+            window.location.href = '/login.html';
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

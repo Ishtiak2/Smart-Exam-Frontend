@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Students - SmartExam</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .assignment-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .teacher-student-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: #495057;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .user-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .user-item:hover {
+            background: #f8f9fa;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-item.selected {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .user-details h6 {
+            margin: 0;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .user-details small {
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .assignment-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .assign-btn {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .current-assignments {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .assignment-card {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+        }
+
+        .assignment-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .assignment-header-card {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .teacher-info {
+            flex: 1;
+        }
+
+        .teacher-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .teacher-email {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .student-count {
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .students-list {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .student-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 0.25rem 0.25rem 0.25rem 0;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .search-box {
+            padding: 0.75rem;
+            border: none;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-bottom-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .teacher-student-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .assignment-controls {
+                flex-direction: column;
+            }
+
+            .filter-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">SmartExam</div>
+                <button class="mobile-sidebar-toggle">☰</button>
+                <nav>
+                    <ul class="nav-links">
+                        <li><span class="user-name" id="userName">Admin</span></li>
+                        <li><a href="#" class="logout-btn">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name" id="sidebarUserName">Admin User</div>
+                    <div class="user-role">Administrator</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/admin/dashboard.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/admin/manage-users.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Manage Users
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/admin/assign-students.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon"></span>
+                            Assign Students
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-dashboard">
+            <div class="assignment-header">
+                <div>
+                    <h1 class="dashboard-title">Assign Students to Teachers</h1>
+                    <p class="dashboard-subtitle">Manage student-teacher assignments for exam access</p>
+                </div>
+            </div>
+
+            <!-- Assignment Interface -->
+            <div class="assignment-section">
+                <h2 class="section-title">
+                    <span></span>
+                    Create New Assignment
+                </h2>
+
+                <div class="filter-section">
+                    <div class="form-group">
+                        <label for="searchTeachers">Search Teachers</label>
+                        <input type="text" id="searchTeachers" class="form-control" placeholder="Search teachers...">
+                    </div>
+                    <div class="form-group">
+                        <label for="searchStudents">Search Students</label>
+                        <input type="text" id="searchStudents" class="form-control" placeholder="Search students...">
+                    </div>
+                </div>
+
+                <div class="teacher-student-grid">
+                    <!-- Teachers Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span>Teachers</span>
+                            <span id="teacherCount">0 teachers</span>
+                        </div>
+                        <div class="panel-content">
+                            <ul class="user-list" id="teachersList">
+                                <!-- Teachers will be loaded here -->
+                            </ul>
+                            <div id="teachersEmpty" class="empty-state" style="display: none;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                                <p>No teachers found</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Panel -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span>Students</span>
+                            <span id="studentCount">0 students</span>
+                        </div>
+                        <div class="panel-content">
+                            <ul class="user-list" id="studentsList">
+                                <!-- Students will be loaded here -->
+                            </ul>
+                            <div id="studentsEmpty" class="empty-state" style="display: none;">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                                <p>No students found</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assignment Controls -->
+                <div class="assignment-controls">
+                    <button class="btn btn-primary assign-btn" onclick="AssignmentManager.assignStudents()" disabled id="assignBtn">
+                        <span></span> Assign Selected Students to Teacher
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Assignments -->
+            <div class="current-assignments">
+                <h2 class="section-title">
+                    <span></span>
+                    Current Assignments
+                </h2>
+
+                <div id="assignmentsList">
+                    <!-- Current assignments will be loaded here -->
+                </div>
+
+                <div id="assignmentsEmpty" class="empty-state" style="display: none;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+                    <h3>No Assignments Yet</h3>
+                    <p>Create your first teacher-student assignment above.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        class AssignmentManager {
+            static teachers = [];
+            static students = [];
+            static assignments = [];
+            static selectedTeacher = null;
+            static selectedStudents = new Set();
+
+            static async init() {
+                await this.loadData();
+                this.setupFilters();
+                this.renderTeachers();
+                this.renderStudents();
+                this.renderAssignments();
+                this.updateUI();
+            }
+
+            static async loadData() {
+                try {
+                    Utils.showLoading();
+                    
+                    // Load teachers and students
+                    const [teachersResponse, studentsResponse, assignmentsResponse] = await Promise.all([
+                        Utils.get('/admin/users?role=teacher'),
+                        Utils.get('/admin/users?role=student'),
+                        Utils.get('/admin/assignments')
+                    ]);
+
+                    this.teachers = teachersResponse.users || [];
+                    this.students = studentsResponse.users || [];
+                    this.assignments = assignmentsResponse.assignments || [];
+
+                } catch (error) {
+                    Utils.showError('Failed to load data: ' + error.message);
+                } finally {
+                    Utils.hideLoading();
+                }
+            }
+
+            static setupFilters() {
+                const searchTeachers = document.getElementById('searchTeachers');
+                const searchStudents = document.getElementById('searchStudents');
+
+                searchTeachers.addEventListener('input', Utils.debounce(() => this.renderTeachers(), 300));
+                searchStudents.addEventListener('input', Utils.debounce(() => this.renderStudents(), 300));
+            }
+
+            static renderTeachers() {
+                const searchTerm = document.getElementById('searchTeachers').value.toLowerCase();
+                const filteredTeachers = this.teachers.filter(teacher => 
+                    teacher.full_name.toLowerCase().includes(searchTerm) ||
+                    teacher.email.toLowerCase().includes(searchTerm)
+                );
+
+                const teachersList = document.getElementById('teachersList');
+                const teachersEmpty = document.getElementById('teachersEmpty');
+                const teacherCount = document.getElementById('teacherCount');
+
+                teacherCount.textContent = `${filteredTeachers.length} teacher${filteredTeachers.length !== 1 ? 's' : ''}`;
+
+                if (filteredTeachers.length === 0) {
+                    teachersList.style.display = 'none';
+                    teachersEmpty.style.display = 'block';
+                    return;
+                }
+
+                teachersList.style.display = 'block';
+                teachersEmpty.style.display = 'none';
+
+                teachersList.innerHTML = filteredTeachers.map(teacher => `
+                    <li class="user-item ${this.selectedTeacher?.id === teacher.id ? 'selected' : ''}" 
+                        onclick="AssignmentManager.selectTeacher(${teacher.id})">
+                        <div class="user-info">
+                            <div class="user-avatar">${teacher.full_name.charAt(0).toUpperCase()}</div>
+                            <div class="user-details">
+                                <h6>${teacher.full_name}</h6>
+                                <small>${teacher.email}</small>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <span class="student-count">${this.getTeacherStudentCount(teacher.id)} students</span>
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            static renderStudents() {
+                const searchTerm = document.getElementById('searchStudents').value.toLowerCase();
+                const filteredStudents = this.students.filter(student => 
+                    student.full_name.toLowerCase().includes(searchTerm) ||
+                    student.email.toLowerCase().includes(searchTerm)
+                );
+
+                const studentsList = document.getElementById('studentsList');
+                const studentsEmpty = document.getElementById('studentsEmpty');
+                const studentCount = document.getElementById('studentCount');
+
+                studentCount.textContent = `${filteredStudents.length} student${filteredStudents.length !== 1 ? 's' : ''}`;
+
+                if (filteredStudents.length === 0) {
+                    studentsList.style.display = 'none';
+                    studentsEmpty.style.display = 'block';
+                    return;
+                }
+
+                studentsList.style.display = 'block';
+                studentsEmpty.style.display = 'none';
+
+                studentsList.innerHTML = filteredStudents.map(student => `
+                    <li class="user-item ${this.selectedStudents.has(student.id) ? 'selected' : ''}" 
+                        onclick="AssignmentManager.toggleStudent(${student.id})">
+                        <div class="user-info">
+                            <div class="user-avatar">${student.full_name.charAt(0).toUpperCase()}</div>
+                            <div class="user-details">
+                                <h6>${student.full_name}</h6>
+                                <small>${student.email}</small>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <input type="checkbox" ${this.selectedStudents.has(student.id) ? 'checked' : ''} 
+                                   onchange="AssignmentManager.toggleStudent(${student.id})"
+                                   onclick="event.stopPropagation()">
+                        </div>
+                    </li>
+                `).join('');
+            }
+
+            static renderAssignments() {
+                const assignmentsList = document.getElementById('assignmentsList');
+                const assignmentsEmpty = document.getElementById('assignmentsEmpty');
+
+                if (this.assignments.length === 0) {
+                    assignmentsList.style.display = 'none';
+                    assignmentsEmpty.style.display = 'block';
+                    return;
+                }
+
+                assignmentsList.style.display = 'block';
+                assignmentsEmpty.style.display = 'none';
+
+                // Group assignments by teacher
+                const groupedAssignments = this.assignments.reduce((acc, assignment) => {
+                    const teacherId = assignment.teacher_id;
+                    if (!acc[teacherId]) {
+                        acc[teacherId] = {
+                            teacher: assignment.teacher,
+                            students: []
+                        };
+                    }
+                    acc[teacherId].students.push(assignment.student);
+                    return acc;
+                }, {});
+
+                assignmentsList.innerHTML = Object.values(groupedAssignments).map(group => `
+                    <div class="assignment-card">
+                        <div class="assignment-header-card">
+                            <div class="teacher-info">
+                                <div class="teacher-name">${group.teacher.full_name}</div>
+                                <div class="teacher-email">${group.teacher.email}</div>
+                            </div>
+                            <div class="student-count">${group.students.length} student${group.students.length !== 1 ? 's' : ''}</div>
+                        </div>
+                        <div class="students-list">
+                            ${group.students.map(student => `
+                                <span class="student-tag">
+                                    ${student.full_name}
+                                    <button onclick="AssignmentManager.removeAssignment(${group.teacher.id}, ${student.id})" 
+                                            style="background: none; border: none; color: #1976d2; margin-left: 0.5rem; cursor: pointer;">×</button>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            static selectTeacher(teacherId) {
+                const teacher = this.teachers.find(t => t.id === teacherId);
+                this.selectedTeacher = teacher;
+                this.renderTeachers();
+                this.updateUI();
+            }
+
+            static toggleStudent(studentId) {
+                if (this.selectedStudents.has(studentId)) {
+                    this.selectedStudents.delete(studentId);
+                } else {
+                    this.selectedStudents.add(studentId);
+                }
+                this.renderStudents();
+                this.updateUI();
+            }
+
+            static updateUI() {
+                const assignBtn = document.getElementById('assignBtn');
+                const canAssign = this.selectedTeacher && this.selectedStudents.size > 0;
+                
+                assignBtn.disabled = !canAssign;
+                
+                if (canAssign) {
+                    assignBtn.textContent = ` Assign ${this.selectedStudents.size} student${this.selectedStudents.size !== 1 ? 's' : ''} to ${this.selectedTeacher.full_name}`;
+                } else {
+                    assignBtn.textContent = ' Assign Selected Students to Teacher';
+                }
+            }
+
+            static async assignStudents() {
+                if (!this.selectedTeacher || this.selectedStudents.size === 0) {
+                    Utils.showError('Please select a teacher and at least one student');
+                    return;
+                }
+
+                try {
+                    Utils.showLoading();
+
+                    const assignments = Array.from(this.selectedStudents).map(studentId => ({
+                        teacher_id: this.selectedTeacher.id,
+                        student_id: studentId
+                    }));
+
+                    await Utils.post('/admin/assignments', { assignments });
+
+                    Utils.showSuccess(`Successfully assigned ${this.selectedStudents.size} student${this.selectedStudents.size !== 1 ? 's' : ''} to ${this.selectedTeacher.full_name}`);
+
+                    // Reset selections
+                    this.selectedTeacher = null;
+                    this.selectedStudents.clear();
+
+                    // Reload data and refresh UI
+                    await this.loadData();
+                    this.renderTeachers();
+                    this.renderStudents();
+                    this.renderAssignments();
+                    this.updateUI();
+
+                } catch (error) {
+                    Utils.showError('Failed to create assignments: ' + error.message);
+                } finally {
+                    Utils.hideLoading();
+                }
+            }
+
+            static async removeAssignment(teacherId, studentId) {
+                if (!confirm('Are you sure you want to remove this assignment?')) {
+                    return;
+                }
+
+                try {
+                    Utils.showLoading();
+                    await Utils.delete(`/admin/assignments/${teacherId}/${studentId}`);
+                    Utils.showSuccess('Assignment removed successfully');
+
+                    await this.loadData();
+                    this.renderTeachers();
+                    this.renderStudents();
+                    this.renderAssignments();
+
+                } catch (error) {
+                    Utils.showError('Failed to remove assignment: ' + error.message);
+                } finally {
+                    Utils.hideLoading();
+                }
+            }
+
+            static getTeacherStudentCount(teacherId) {
+                return this.assignments.filter(a => a.teacher_id === teacherId).length;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            AssignmentManager.init();
+
+            // Mobile sidebar toggle
+            const toggle = document.querySelector('.mobile-sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            toggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+
+            overlay?.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+
+            // Load user data
+            const user = Utils.getUser();
+            if (user) {
+                document.getElementById('userName').textContent = user.full_name || user.username;
+                document.getElementById('sidebarUserName').textContent = user.full_name || user.username;
+            }
+        });
+    </script>
+</body>
+</html>

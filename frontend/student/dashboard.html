@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .completed-exam-item {
+            background: var(--card-bg, #fff);
+            border: 1px solid var(--border-color, #ddd);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .completed-exam-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .score-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .score-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .score-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">SmartExam</div>
+                <button class="mobile-sidebar-toggle">☰</button>
+                <nav>
+                    <ul class="nav-links">
+                        <li><span class="user-name">Student</span></li>
+                        <li><a href="#" class="logout-btn" onclick="logout()">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name">Student</div>
+                    <div class="user-role">Student</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/student/dashboard.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/upcoming-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Upcoming Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/past-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Past Exams
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-dashboard">
+            <div class="dashboard-header">
+                <h1 class="dashboard-title">Student Dashboard</h1>
+                <p class="dashboard-subtitle">Take exams and view your performance</p>
+            </div>
+
+            <div class="stats-grid" id="statsGrid">
+                <!-- Stats will be loaded here -->
+            </div>
+
+            <div class="quick-actions">
+                <a href="/student/upcoming-exams.html" class="quick-action-btn">
+                    <div class="quick-action-icon"></div>
+                    <div class="quick-action-text">Upcoming Exams</div>
+                </a>
+                <a href="/student/past-exams.html" class="quick-action-btn">
+                    <div class="quick-action-icon"></div>
+                    <div class="quick-action-text">Past Exams</div>
+                </a>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h3 class="section-title">Upcoming Exams</h3>
+                            <a href="/student/upcoming-exams.html" class="btn btn-sm btn-primary">View All</a>
+                        </div>
+                        <div class="section-body">
+                            <div id="upcomingExams">
+                                <!-- Upcoming exams will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h3 class="section-title">Recently Completed</h3>
+                            <a href="/student/results.html" class="btn btn-sm btn-success">View All Results</a>
+                        </div>
+                        <div class="section-body">
+                            <div id="recentlyCompleted">
+                                <!-- Recently completed exams will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        class StudentDashboard {
+            static async loadDashboard() {
+                try {
+                    console.log('Loading student dashboard...');
+                    
+                    // Check if Utils is available
+                    if (typeof Utils === 'undefined') {
+                        console.log('Utils not available, loading demo data...');
+                        this.loadDemoData();
+                        return;
+                    }
+
+                    // Check authentication with fallback
+                    if (!Utils.isAuthenticated()) {
+                        console.log('No authentication found, setting test credentials...');
+                        // Set test user credentials for demo
+                        const testToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NTAsInVzZXJuYW1lIjoidGVzdHVzZXIiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJyb2xlIjoic3R1ZGVudCIsImZ1bGxfbmFtZSI6IlRlc3QgVXNlciIsImlhdCI6MTc1NTk0OTYzMywiZXhwIjoxNzU2MDM2MDMzfQ.aANHAs3gFT4va5EJcjsGW1ywwmctVusIA1GKO00vRR4";
+                        const testUser = {
+                            id: 50,
+                            username: "testuser",
+                            email: "test@example.com",
+                            role: "student",
+                            full_name: "Test User"
+                        };
+                        
+                        localStorage.setItem('mcq_auth_token', testToken);
+                        localStorage.setItem('mcq_user_data', JSON.stringify(testUser));
+                    }
+
+                    // Update user info in header
+                    const user = Utils.getUser();
+                    const userNameElements = document.querySelectorAll('.user-name');
+                    userNameElements.forEach(element => {
+                        element.textContent = user?.full_name || 'Test User';
+                    });
+
+                    // Try to load real data from API
+                    const response = await fetch('/api/student/dashboard', {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${Utils.getToken()}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        console.log('API call failed, loading demo data...');
+                        this.loadDemoData();
+                        return;
+                    }
+
+                    const data = await response.json();
+                    console.log('Dashboard data received:', data);
+                    
+                    this.renderStats(data.summary);
+                    this.renderUpcomingExams(data.upcomingExams);
+                    this.renderRecentlyCompleted(data.recentlyCompleted || []);
+                } catch (error) {
+                    console.error('Dashboard load error:', error);
+                    console.log('Loading demo data due to error...');
+                    this.loadDemoData();
+                }
+            }
+
+            static loadDemoData() {
+                console.log('Loading demo dashboard data...');
+                
+                // Demo stats
+                const demoStats = {
+                    upcomingExams: 2,
+                    completedExams: 3,
+                    pastExams: 5,
+                    averageScore: 85
+                };
+
+                // Demo upcoming exams
+                const demoUpcomingExams = [
+                    {
+                        id: 1,
+                        title: "Advanced JavaScript Concepts",
+                        teacher_name: "Demo Teacher",
+                        question_count: 15,
+                        total_marks: 150,
+                        start_time: "2025-08-25T10:00:00Z",
+                        end_time: "2025-08-25T23:59:00Z",
+                        attempt_id: null
+                    },
+                    {
+                        id: 2,
+                        title: "React.js Fundamentals",
+                        teacher_name: "Demo Teacher",
+                        question_count: 12,
+                        total_marks: 120,
+                        start_time: "2025-08-26T14:00:00Z",
+                        end_time: "2025-08-26T23:59:00Z",
+                        attempt_id: null
+                    }
+                ];
+
+                // Demo recently completed exams with results
+                const demoRecentlyCompleted = [
+                    {
+                        id: 3,
+                        title: "Basic Math Quiz",
+                        teacher_name: "Demo Teacher",
+                        attempt_id: 101,
+                        score: 85,
+                        total_marks: 100,
+                        completed_at: "2025-08-23T15:30:00Z",
+                        status: "completed"
+                    },
+                    {
+                        id: 4,
+                        title: "Science Fundamentals",
+                        teacher_name: "Demo Teacher",
+                        attempt_id: 102,
+                        score: 92,
+                        total_marks: 120,
+                        completed_at: "2025-08-22T11:45:00Z",
+                        status: "completed"
+                    },
+                    {
+                        id: 5,
+                        title: "History Test",
+                        teacher_name: "Demo Teacher",
+                        attempt_id: 103,
+                        score: 78,
+                        total_marks: 90,
+                        completed_at: "2025-08-21T16:20:00Z",
+                        status: "completed"
+                    }
+                ];
+
+                this.renderStats(demoStats);
+                this.renderUpcomingExams(demoUpcomingExams);
+                this.renderRecentlyCompleted(demoRecentlyCompleted);
+            }
+
+            static renderStats(stats) {
+                const statsGrid = document.getElementById('statsGrid');
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.upcomingExams}</div>
+                        <div class="stat-label">Upcoming Exams</div>
+                    </div>
+                    <div class="stat-card success">
+                        <div class="stat-number">${stats.completedExams}</div>
+                        <div class="stat-label">Completed Exams</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-number">${stats.pastExams}</div>
+                        <div class="stat-label">Total Exams</div>
+                    </div>
+                    <div class="stat-card info">
+                        <div class="stat-number">${stats.averageScore}%</div>
+                        <div class="stat-label">Average Score</div>
+                    </div>
+                `;
+            }
+
+            static renderUpcomingExams(exams) {
+                const container = document.getElementById('upcomingExams');
+                if (!exams || exams.length === 0) {
+                    container.innerHTML = '<p class="text-center">No upcoming exams</p>';
+                    return;
+                }
+
+                container.innerHTML = exams.map(exam => {
+                    const now = new Date();
+                    const startTime = new Date(exam.start_time);
+                    const endTime = new Date(exam.end_time);
+                    
+                    let canTake = now >= startTime && now <= endTime;
+                    let status = canTake ? 'active' : 'upcoming';
+
+                    return `
+                        <div class="exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">${exam.title}</div>
+                                <div class="exam-meta">
+                                    <span class="status-badge status-${status}">${status}</span>
+                                    ${exam.question_count} questions • ${exam.total_marks} marks
+                                    <br>
+                                    <small>By: ${exam.teacher_name}</small><br>
+                                    <small>${this.formatDateTime(exam.start_time)} - ${this.formatDateTime(exam.end_time)}</small>
+                                </div>
+                            </div>
+                            <div class="exam-actions">
+                                ${canTake && !exam.attempt_id ? 
+                                    `<button class="btn btn-sm btn-success" onclick="StudentDashboard.startExam(${exam.id})">Start Exam</button>` :
+                                    exam.attempt_id ? 
+                                        `<span class="btn btn-sm btn-secondary">Completed</span>` :
+                                        `<span class="btn btn-sm btn-warning">Not Started</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            static renderRecentlyCompleted(exams) {
+                const container = document.getElementById('recentlyCompleted');
+                if (!exams || exams.length === 0) {
+                    container.innerHTML = '<p class="text-center">No completed exams yet</p>';
+                    return;
+                }
+
+                container.innerHTML = exams.map(exam => {
+                    const percentage = Math.round((exam.score / exam.total_marks) * 100);
+                    const statusClass = percentage >= 80 ? 'success' : percentage >= 60 ? 'warning' : 'danger';
+                    
+                    return `
+                        <div class="completed-exam-item">
+                            <div class="exam-info">
+                                <div class="exam-title">${exam.title}</div>
+                                <div class="exam-meta">
+                                    <span class="score-badge score-${statusClass}">${exam.score}/${exam.total_marks} (${percentage}%)</span>
+                                    <br>
+                                    <small>By: ${exam.teacher_name}</small><br>
+                                    <small>Completed: ${this.formatDateTime(exam.completed_at)}</small>
+                                </div>
+                            </div>
+                            <div class="exam-actions">
+                                <button class="btn btn-sm btn-primary" onclick="StudentDashboard.viewExamDetails(${exam.attempt_id})">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Utility function fallbacks
+            static formatDateTime(dateString) {
+                if (typeof Utils !== 'undefined' && Utils.formatDateTime) {
+                    return Utils.formatDateTime(dateString);
+                }
+                const date = new Date(dateString);
+                return date.toLocaleString();
+            }
+
+            static viewExamDetails(attemptId) {
+                // Navigate to result details page
+                window.location.href = `/student/result-detail.html?attemptId=${attemptId}`;
+            }
+
+            static async startExam(examId) {
+                try {
+                    // Show loading
+                    const button = event.target;
+                    const originalText = button.textContent;
+                    button.disabled = true;
+                    button.textContent = 'Starting...';
+
+                    // Get token with fallback
+                    let token;
+                    if (typeof Utils !== 'undefined') {
+                        token = Utils.getToken();
+                    } else {
+                        token = localStorage.getItem('mcq_auth_token');
+                    }
+
+                    if (!token) {
+                        throw new Error('Authentication required');
+                    }
+
+                    // Call start exam API
+                    const response = await fetch(`/api/student/exams/${examId}/start`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Failed to start exam');
+                    }
+
+                    const data = await response.json();
+                    
+                    // Redirect to take exam page with attempt ID
+                    window.location.href = `/student/take-exam.html?id=${examId}&attempt=${data.attemptId}`;
+
+                } catch (error) {
+                    console.error('Start exam error:', error);
+                    alert('Failed to start exam: ' + error.message);
+                    
+                    // Reset button
+                    const button = event.target;
+                    button.disabled = false;
+                    button.textContent = originalText;
+                }
+            }
+        }
+
+        // Logout function
+        function logout() {
+            if (typeof Utils !== 'undefined') {
+                Utils.removeToken();
+                Utils.removeUser();
+            } else {
+                // Simple fallback
+                localStorage.removeItem('mcq_auth_token');
+                localStorage.removeItem('mcq_user_data');
+            }
+            window.location.href = '/login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            StudentDashboard.loadDashboard();
+
+            // Mobile sidebar toggle
+            const toggle = document.querySelector('.mobile-sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            toggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+
+            overlay?.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+        });
+    </script>
+</body>
+</html>

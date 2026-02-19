@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Exam - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+            overflow-x: hidden;
+        }
+
+        .exam-header {
+            background: white;
+            border-bottom: 2px solid #667eea;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .exam-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .exam-info h1 {
+            font-size: 1.25rem;
+            color: #333;
+            margin: 0;
+        }
+
+        .exam-meta {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .exam-controls {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .timer-display {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .timer-label {
+            font-size: 0.8rem;
+            color: #856404;
+            margin-bottom: 0.25rem;
+        }
+
+        .timer-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #856404;
+        }
+
+        .timer-warning {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .timer-warning .timer-label,
+        .timer-warning .timer-value {
+            color: #721c24;
+        }
+
+        .exam-container {
+            display: flex;
+            margin-top: 100px;
+            min-height: calc(100vh - 100px);
+        }
+
+        .question-panel {
+            flex: 1;
+            background: white;
+            margin: 1rem;
+            margin-right: 0.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .question-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-info {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .question-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 2rem;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            margin-bottom: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .option-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .option-item.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .option-content {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .option-radio {
+            margin-right: 1rem;
+            transform: scale(1.2);
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-right: 1rem;
+            min-width: 30px;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .question-actions {
+            padding: 1.5rem;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-nav {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-prev:hover {
+            background: #545b62;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #5a67d8;
+        }
+
+        .btn-submit {
+            background: #28a745;
+            color: white;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+
+        .btn-submit:hover {
+            background: #218838;
+        }
+
+        .navigation-panel {
+            width: 300px;
+            background: white;
+            margin: 1rem;
+            margin-left: 0.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .nav-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #dee2e6;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .nav-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-subtitle {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .question-grid {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .question-btn {
+            aspect-ratio: 1;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        .question-btn:hover {
+            border-color: #667eea;
+        }
+
+        .question-btn.current {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .question-btn.answered {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .question-btn.flagged {
+            background: #ffc107;
+            color: #856404;
+            border-color: #ffc107;
+        }
+
+        .legend {
+            padding: 1rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+
+        .submit-section {
+            padding: 1rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .submit-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .modal-body {
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .exam-container {
+                flex-direction: column;
+            }
+
+            .navigation-panel {
+                width: 100%;
+                margin: 0.5rem;
+                order: -1;
+                max-height: 200px;
+            }
+
+            .question-panel {
+                margin: 0.5rem;
+            }
+
+            .exam-header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .exam-controls {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Exam Header -->
+    <header class="exam-header">
+        <div class="exam-header-content">
+            <div class="exam-info">
+                <h1 id="examTitle">Loading Exam...</h1>
+                <div class="exam-meta" id="examMeta">Please wait while we load your exam</div>
+            </div>
+            <div class="exam-controls">
+                <div class="timer-display" id="timerDisplay">
+                    <div class="timer-label">Time Remaining</div>
+                    <div class="timer-value" id="timerValue">--:--</div>
+                </div>
+                <button class="btn btn-warning" onclick="ExamInterface.flagQuestion()">Flag Question</button>
+                <button class="btn btn-danger" onclick="ExamInterface.showSubmitModal()">Submit Exam</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Exam Container -->
+    <div class="exam-container">
+        <!-- Question Panel -->
+        <div class="question-panel">
+            <div class="question-header">
+                <div class="question-number" id="questionNumber">Question 1 of 0</div>
+                <div class="question-info" id="questionInfo">Marks: 0</div>
+            </div>
+
+            <div class="question-content">
+                <div class="question-text" id="questionText">
+                    Loading question...
+                </div>
+
+                <ul class="options-list" id="optionsList">
+                    <!-- Options will be loaded here -->
+                </ul>
+            </div>
+
+            <div class="question-actions">
+                <div class="nav-buttons">
+                    <button class="btn-nav btn-prev" onclick="ExamInterface.prevQuestion()" id="prevBtn">Previous</button>
+                    <button class="btn-nav btn-next" onclick="ExamInterface.nextQuestion()" id="nextBtn">Next</button>
+                </div>
+                <button class="btn-nav btn-submit" onclick="ExamInterface.showSubmitModal()" id="submitBtn" style="display: none;">Submit Exam</button>
+            </div>
+        </div>
+
+        <!-- Navigation Panel -->
+        <div class="navigation-panel">
+            <div class="nav-header">
+                <div class="nav-title">Question Navigation</div>
+                <div class="nav-subtitle" id="progressText">0 of 0 answered</div>
+            </div>
+
+            <div class="question-grid" id="questionGrid">
+                <!-- Question navigation buttons will be loaded here -->
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #667eea;"></div>
+                    Current Question
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #28a745;"></div>
+                    Answered
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffc107;"></div>
+                    Flagged
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: white; border: 2px solid #dee2e6;"></div>
+                    Not Visited
+                </div>
+            </div>
+
+            <div class="submit-section">
+                <div class="submit-warning">
+                    <strong>Remember:</strong> Once you submit, you cannot change your answers.
+                </div>
+                <button class="btn btn-success btn-block" onclick="ExamInterface.showSubmitModal()">Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Confirmation Modal -->
+    <div id="submitModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Submit Exam</div>
+            <div class="modal-body">
+                <p>Are you sure you want to submit your exam?</p>
+                <p><strong>Once submitted, you cannot change your answers.</strong></p>
+                <div id="submitSummary" style="margin: 1rem 0; padding: 1rem; background: #f8f9fa; border-radius: 6px;">
+                    <!-- Summary will be shown here -->
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="ExamInterface.closeSubmitModal()">Cancel</button>
+                <button class="btn btn-success" onclick="ExamInterface.submitExam()">Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Up Modal -->
+    <div id="timeUpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Time's Up!</div>
+            <div class="modal-body">
+                <p>The exam time has ended. Your exam will be submitted automatically.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="ExamInterface.submitExam()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        class ExamInterface {
+            static examData = null;
+            static questions = [];
+            static currentQuestionIndex = 0;
+            static answers = {};
+            static flaggedQuestions = new Set();
+            static timeRemaining = 0;
+            static timer = null;
+            static examId = null;
+            static attemptId = null;
+
+            static async init() {
+                // Check authentication
+                if (!Utils.isAuthenticated() || Utils.getUserRole() !== 'student') {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                // Get exam ID and attempt ID from URL
+                const params = Utils.getQueryParams();
+                this.examId = params.id;
+                this.attemptId = params.attempt;
+
+                if (!this.examId || !this.attemptId) {
+                    Utils.showError('Invalid exam session');
+                    window.location.href = '/student/upcoming-exams.html';
+                    return;
+                }
+
+                try {
+                    Utils.showLoading();
+                    await this.loadExamData();
+                    this.setupInterface();
+                    this.startTimer();
+                    this.loadQuestion(0);
+                    this.setupKeyboardShortcuts();
+                    this.setupAutoSave();
+                } catch (error) {
+                    Utils.showError('Failed to load exam: ' + error.message);
+                    console.error('Exam load error:', error);
+                } finally {
+                    Utils.hideLoading();
+                }
+            }
+
+            static async loadExamData() {
+                try {
+                    // Since we already have an attempt ID, we can get the exam data 
+                    // by calling the start exam API again, which should return existing attempt data
+                    const response = await fetch(`/api/student/exams/${this.examId}/start`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${Utils.getToken()}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        if (errorData.error && errorData.error.includes('already completed')) {
+                            // Redirect to results page for completed exams
+                            window.location.href = `/student/results.html?attempt=${this.attemptId}`;
+                            return;
+                        }
+                        throw new Error(errorData.error || 'Failed to load exam data');
+                    }
+
+                    const data = await response.json();
+                    console.log('Exam data loaded:', data);
+                    
+                    this.examData = data.exam;
+                    this.questions = data.questions;
+                    this.attemptId = data.attemptId; // Update attempt ID if different
+
+                    console.log('Questions loaded:', this.questions.length);
+
+                    // Set a default remaining time based on exam duration
+                    // For simplicity, we'll use the full exam duration
+                    this.timeRemaining = this.examData.duration * 60; // Convert minutes to seconds
+
+                    // Initialize empty answers object
+                    this.answers = {};
+
+                } catch (error) {
+                    console.error('Load exam data error:', error);
+                    throw error;
+                }
+            }
+
+            static setupInterface() {
+                // Update exam info
+                document.getElementById('examTitle').textContent = this.examData.title;
+                document.getElementById('examMeta').textContent = 
+                    `${this.questions.length} Questions • ${this.examData.total_marks} Marks • ${this.examData.duration} minutes`;
+
+                // Setup question navigation grid
+                this.setupQuestionGrid();
+            }
+
+            static setupQuestionGrid() {
+                const grid = document.getElementById('questionGrid');
+                grid.innerHTML = '';
+
+                this.questions.forEach((question, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'question-btn';
+                    btn.textContent = index + 1;
+                    btn.onclick = () => this.loadQuestion(index);
+                    btn.id = `nav-btn-${index}`;
+                    grid.appendChild(btn);
+                });
+
+                this.updateNavigationState();
+            }
+
+            static loadQuestion(index) {
+                console.log('Loading question index:', index, 'Total questions:', this.questions.length);
+                
+                if (index < 0 || index >= this.questions.length) return;
+
+                this.currentQuestionIndex = index;
+                const question = this.questions[index];
+                
+                console.log('Loading question:', question);
+
+                // Update question content
+                document.getElementById('questionNumber').textContent = 
+                    `Question ${index + 1} of ${this.questions.length}`;
+                document.getElementById('questionInfo').textContent = `Marks: ${question.marks}`;
+                document.getElementById('questionText').textContent = question.question_text;
+
+                // Update options
+                const optionsList = document.getElementById('optionsList');
+                optionsList.innerHTML = '';
+
+                ['a', 'b', 'c', 'd'].forEach(option => {
+                    const li = document.createElement('li');
+                    li.className = 'option-item';
+                    li.onclick = () => this.selectOption(option);
+
+                    const isSelected = this.answers[question.id] === option;
+                    if (isSelected) li.classList.add('selected');
+
+                    li.innerHTML = `
+                        <div class="option-content">
+                            <input type="radio" class="option-radio" name="question-${question.id}" 
+                                   value="${option}" ${isSelected ? 'checked' : ''}>
+                            <div class="option-label">${option.toUpperCase()}.</div>
+                            <div class="option-text">${question[`option_${option}`]}</div>
+                        </div>
+                    `;
+
+                    optionsList.appendChild(li);
+                });
+
+                // Update navigation buttons
+                document.getElementById('prevBtn').disabled = index === 0;
+                document.getElementById('nextBtn').style.display = 
+                    index === this.questions.length - 1 ? 'none' : 'inline-block';
+                document.getElementById('submitBtn').style.display = 
+                    index === this.questions.length - 1 ? 'inline-block' : 'none';
+
+                this.updateNavigationState();
+                this.updateProgressText();
+            }
+
+            static async selectOption(option) {
+                const question = this.questions[this.currentQuestionIndex];
+                this.answers[question.id] = option;
+
+                // Update UI
+                document.querySelectorAll('.option-item').forEach(item => {
+                    item.classList.remove('selected');
+                });
+                event.currentTarget.classList.add('selected');
+
+                // Update radio button
+                const radio = event.currentTarget.querySelector('.option-radio');
+                radio.checked = true;
+
+                this.updateNavigationState();
+
+                // Auto-save the answer
+                try {
+                    await this.submitAnswer(question.id, option.toUpperCase());
+                } catch (error) {
+                    console.error('Failed to save answer:', error);
+                    // Continue with the exam even if save fails
+                }
+            }
+
+            static async submitAnswer(questionId, selectedOption) {
+                try {
+                    const response = await fetch('/api/student/submit-answer', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${Utils.getToken()}`
+                        },
+                        body: JSON.stringify({
+                            attemptId: this.attemptId,
+                            questionId: questionId,
+                            selectedOption: selectedOption
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to submit answer');
+                    }
+
+                    const result = await response.json();
+                    return result;
+                } catch (error) {
+                    console.error('Submit answer error:', error);
+                    throw error;
+                }
+            }
+
+            static prevQuestion() {
+                if (this.currentQuestionIndex > 0) {
+                    this.loadQuestion(this.currentQuestionIndex - 1);
+                }
+            }
+
+            static nextQuestion() {
+                if (this.currentQuestionIndex < this.questions.length - 1) {
+                    this.loadQuestion(this.currentQuestionIndex + 1);
+                }
+            }
+
+            static flagQuestion() {
+                const questionId = this.questions[this.currentQuestionIndex].id;
+                if (this.flaggedQuestions.has(questionId)) {
+                    this.flaggedQuestions.delete(questionId);
+                } else {
+                    this.flaggedQuestions.add(questionId);
+                }
+                this.updateNavigationState();
+            }
+
+            static updateNavigationState() {
+                this.questions.forEach((question, index) => {
+                    const btn = document.getElementById(`nav-btn-${index}`);
+                    btn.className = 'question-btn';
+
+                    if (index === this.currentQuestionIndex) {
+                        btn.classList.add('current');
+                    } else if (this.answers[question.id]) {
+                        btn.classList.add('answered');
+                    }
+
+                    if (this.flaggedQuestions.has(question.id)) {
+                        btn.classList.add('flagged');
+                    }
+                });
+            }
+
+            static updateProgressText() {
+                const answered = Object.keys(this.answers).length;
+                document.getElementById('progressText').textContent = 
+                    `${answered} of ${this.questions.length} answered`;
+            }
+
+            static startTimer() {
+                this.updateTimerDisplay();
+                this.timer = setInterval(() => {
+                    this.timeRemaining--;
+                    this.updateTimerDisplay();
+
+                    if (this.timeRemaining <= 0) {
+                        this.timeUp();
+                    }
+                }, 1000);
+            }
+
+            static updateTimerDisplay() {
+                const hours = Math.floor(this.timeRemaining / 3600);
+                const minutes = Math.floor((this.timeRemaining % 3600) / 60);
+                const seconds = this.timeRemaining % 60;
+
+                let timeText;
+                if (hours > 0) {
+                    timeText = `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                } else {
+                    timeText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                }
+
+                document.getElementById('timerValue').textContent = timeText;
+
+                // Warning when less than 5 minutes
+                const timerDisplay = document.getElementById('timerDisplay');
+                if (this.timeRemaining <= 300) {
+                    timerDisplay.classList.add('timer-warning');
+                }
+            }
+
+            static timeUp() {
+                clearInterval(this.timer);
+                document.getElementById('timeUpModal').style.display = 'block';
+            }
+
+            static showSubmitModal() {
+                const answered = Object.keys(this.answers).length;
+                const unanswered = this.questions.length - answered;
+                const flagged = this.flaggedQuestions.size;
+
+                document.getElementById('submitSummary').innerHTML = `
+                    <strong>Exam Summary:</strong><br>
+                    Total Questions: ${this.questions.length}<br>
+                    Answered: ${answered}<br>
+                    Unanswered: ${unanswered}<br>
+                    Flagged: ${flagged}
+                `;
+
+                document.getElementById('submitModal').style.display = 'block';
+            }
+
+            static closeSubmitModal() {
+                document.getElementById('submitModal').style.display = 'none';
+            }
+
+            static async submitExam() {
+                try {
+                    // Show loading on submit button
+                    const submitButtons = document.querySelectorAll('[onclick*="submitExam"]');
+                    submitButtons.forEach(btn => {
+                        btn.disabled = true;
+                        btn.textContent = 'Submitting...';
+                    });
+                    
+                    // Submit exam to API
+                    const response = await fetch('/api/student/submit-exam', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${Utils.getToken()}`
+                        },
+                        body: JSON.stringify({
+                            attemptId: this.attemptId
+                        })
+                    });
+
+                    if (!response.ok) {
+                        const error = await response.json();
+                        throw new Error(error.error || 'Failed to submit exam');
+                    }
+
+                    const result = await response.json();
+
+                    // Clear timer
+                    if (this.timer) {
+                        clearInterval(this.timer);
+                    }
+
+                    alert('Exam submitted successfully!');
+                    
+                    // Redirect to student dashboard
+                    window.location.href = '/student/dashboard.html';
+
+                } catch (error) {
+                    console.error('Submit exam error:', error);
+                    alert('Failed to submit exam: ' + error.message);
+                    
+                    // Reset buttons
+                    const submitButtons = document.querySelectorAll('[onclick*="submitExam"]');
+                    submitButtons.forEach(btn => {
+                        btn.disabled = false;
+                        btn.textContent = 'Submit Exam';
+                    });
+                }
+            }
+
+            static async saveAnswer() {
+                // This is handled by the submitAnswer method already
+                // No need for separate auto-save since answers are submitted immediately
+            }
+
+            static setupKeyboardShortcuts() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) return;
+
+                    switch (e.key) {
+                        case 'ArrowLeft':
+                            e.preventDefault();
+                            this.prevQuestion();
+                            break;
+                        case 'ArrowRight':
+                            e.preventDefault();
+                            this.nextQuestion();
+                            break;
+                        case '1':
+                        case 'a':
+                        case 'A':
+                            e.preventDefault();
+                            this.selectOption('a');
+                            break;
+                        case '2':
+                        case 'b':
+                        case 'B':
+                            e.preventDefault();
+                            this.selectOption('b');
+                            break;
+                        case '3':
+                        case 'c':
+                        case 'C':
+                            e.preventDefault();
+                            this.selectOption('c');
+                            break;
+                        case '4':
+                        case 'd':
+                        case 'D':
+                            e.preventDefault();
+                            this.selectOption('d');
+                            break;
+                        case 'f':
+                        case 'F':
+                            e.preventDefault();
+                            this.flagQuestion();
+                            break;
+                    }
+                });
+            }
+
+            static setupAutoSave() {
+                // Save progress every 30 seconds
+                setInterval(() => {
+                    this.saveProgress();
+                }, 30000);
+
+                // Save on page unload
+                window.addEventListener('beforeunload', (e) => {
+                    e.preventDefault();
+                    e.returnValue = 'Are you sure you want to leave? Your progress may be lost.';
+                    this.saveProgress();
+                });
+            }
+
+            static async saveProgress() {
+                // Progress is automatically saved when answers are submitted
+                // No separate save progress API needed
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            ExamInterface.init();
+        });
+
+        // Prevent right-click context menu during exam
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // Prevent text selection during exam
+        document.addEventListener('selectstart', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

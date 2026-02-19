@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Result Details - SmartExam</title>
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">SmartExam</div>
+                <button class="mobile-sidebar-toggle">☰</button>
+                <nav>
+                    <ul class="nav-links">
+                        <li><span class="user-name" id="userFullName">Student</span></li>
+                        <li><a href="#" class="logout-btn" onclick="logout()">Logout</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile-card">
+                    <div class="user-avatar"></div>
+                    <div class="user-name" id="sidebarUserName">Student</div>
+                    <div class="user-role">Student</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="/student/dashboard.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/upcoming-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Upcoming Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/past-exams.html" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon"></span>
+                            Past Exams
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="/student/results.html" class="sidebar-nav-link active">
+                            <span class="sidebar-nav-icon">🏆</span>
+                            Results
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-dashboard">
+            <div class="dashboard-top-header">
+                <h1>Exam Result Details</h1>
+                <div class="breadcrumb">
+                    <a href="/student/dashboard.html">Dashboard</a> > 
+                    <a href="/student/results.html">Results</a> > 
+                    <span>Details</span>
+                </div>
+            </div>
+
+            <div class="dashboard-content">
+                <!-- Exam Info Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="examTitle"> Loading Exam Details...</h2>
+                        <span class="exam-status" id="examStatus">completed</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="exam-info-grid">
+                            <div class="info-item">
+                                <label>Exam Date:</label>
+                                <span id="examDate">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Duration:</label>
+                                <span id="examDuration">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Total Questions:</label>
+                                <span id="totalQuestions">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Total Marks:</label>
+                                <span id="totalMarks">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Time Taken:</label>
+                                <span id="timeTaken">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Submission Time:</label>
+                                <span id="submissionTime">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Review -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2> Question Review</h2>
+                        <div class="review-filters">
+                            <button class="filter-btn active" onclick="filterQuestions('all')">All</button>
+                            <button class="filter-btn" onclick="filterQuestions('correct')">Correct</button>
+                            <button class="filter-btn" onclick="filterQuestions('incorrect')">Incorrect</button>
+                            <button class="filter-btn" onclick="filterQuestions('unanswered')">Unanswered</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="questionsReview" class="questions-review">
+                            <!-- Questions will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="result-actions">
+                            <button onclick="window.print()" class="btn btn-secondary">
+                                🖨️ Print Result
+                            </button>
+                            <button onclick="downloadPDF()" class="btn btn-secondary">
+                                📥 Download PDF
+                            </button>
+                            <button onclick="goBackToResults()" class="btn btn-primary">
+                                ← Back to Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        /* Breadcrumb styling */
+        .breadcrumb {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        
+        .breadcrumb span {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .exam-status {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .exam-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-item label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .info-item span {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .review-filters {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #e9ecef;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #495057;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .question-review-item {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .question-review-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-header h4 {
+            margin: 0;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .question-status {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .question-status.correct {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .question-status.incorrect {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .question-status.unanswered {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .question-content {
+            padding: 1rem;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .option-item.correct {
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .option-item.selected-incorrect {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .option-item.unselected {
+            background: #f8f9fa;
+        }
+
+        .option-marker {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .option-marker.correct {
+            background: #28a745;
+            color: white;
+        }
+
+        .option-marker.selected-incorrect {
+            background: #dc3545;
+            color: white;
+        }
+
+        .option-marker.unselected {
+            background: #6c757d;
+            color: white;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .result-actions .btn {
+            min-width: 150px;
+        }
+
+        @media print {
+            .sidebar,
+            .result-actions {
+                display: none;
+            }
+            
+            .main-dashboard {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .card {
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .exam-info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .review-filters {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .filter-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            
+            .result-actions {
+                flex-direction: column;
+            }
+            
+            .result-actions .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        let examResult = null;
+        let questionsData = [];
+        let currentFilter = 'all';
+
+        // Initialize page
+        async function init() {
+            try {
+                console.log('Initializing result detail page...');
+                
+                // Check if Utils is available
+                if (typeof Utils === 'undefined') {
+                    console.log('Utils not available, continuing without authentication...');
+                } else {
+                    // For testing: if no token, set a test token
+                    if (!Utils.isAuthenticated()) {
+                        console.log('No authentication found, setting test credentials...');
+                        // Set test user credentials
+                        const testToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6NTAsInVzZXJuYW1lIjoidGVzdHVzZXIiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJyb2xlIjoic3R1ZGVudCIsImZ1bGxfbmFtZSI6IlRlc3QgVXNlciIsImlhdCI6MTc1NTk0OTYzMywiZXhwIjoxNzU2MDM2MDMzfQ.aANHAs3gFT4va5EJcjsGW1ywwmctVusIA1GKO00vRR4";
+                        const testUser = {
+                            id: 50,
+                            username: "testuser",
+                            email: "test@example.com",
+                            role: "student",
+                            full_name: "Test User"
+                        };
+                        
+                        localStorage.setItem('mcq_auth_token', testToken);
+                        localStorage.setItem('mcq_user_data', JSON.stringify(testUser));
+                        console.log('Test credentials set');
+                    }
+
+                    const user = Utils.getUser();
+                    console.log('Current user:', user);
+                    
+                    // Safely update user name elements
+                    const userNameElement = document.getElementById('userFullName');
+                    const sidebarUserElement = document.getElementById('sidebarUserName');
+                    
+                    if (userNameElement && user && user.full_name) {
+                        userNameElement.textContent = user.full_name;
+                    }
+                    if (sidebarUserElement && user && user.full_name) {
+                        sidebarUserElement.textContent = user.full_name;
+                    }
+                }
+
+                // Load real exam data based on URL parameters
+                const params = Utils.getQueryParams();
+                console.log('All URL params received:', params);
+                
+                // Check for demo mode
+                if (params.demo === 'true') {
+                    console.log('Demo mode requested via URL parameter');
+                    loadDemoData();
+                    return;
+                }
+                
+                // Try multiple parameter name variations
+                // Dashboard uses ?id=attemptId format
+                let examId = params.examId || params.exam_id;
+                let attemptId = params.attemptId || params.attempt_id || params.id;
+                
+                console.log('Parsed params:', { examId, attemptId });
+                console.log('Raw URL search:', window.location.search);
+                
+                // If we only have attemptId (from dashboard ?id=X format), we can work with just that
+                if (!attemptId) {
+                    console.log('Missing attempt ID parameter');
+                    console.log('Expected: ?id=attemptId OR ?examId=X&attemptId=Y');
+                    console.log('Received:', params);
+                    
+                    // Show a message for missing parameters
+                    showNoDataMessage();
+                    return;
+                }
+
+                // Load real exam result data
+                console.log('Using attemptId:', attemptId, 'examId:', examId || 'not provided');
+                await loadExamResult(examId, attemptId);
+            } catch (error) {
+                console.error('Initialization error:', error);
+                console.log('Loading demo data due to error');
+                loadDemoData();
+            }
+        }
+
+        // Load exam result details
+        async function loadExamResult(examId, attemptId) {
+            try {
+                console.log('Loading exam result for examId:', examId, 'attemptId:', attemptId);
+                console.log('Token:', Utils.getToken() ? 'Present' : 'Missing');
+                
+                const response = await fetch(`/api/student/results/${attemptId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${Utils.getToken()}`
+                    }
+                });
+
+                console.log('Response status:', response.status);
+            
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API error response:', errorText);
+                    throw new Error(`Failed to load exam result: ${response.status} ${errorText}`);
+                }
+
+                const resultData = await response.json();
+                console.log('API response data:', resultData);
+                
+                // Get exam details from the attempt
+                const exam = {
+                    title: resultData.attempt.exam_title,
+                    start_time: resultData.attempt.start_time,
+                    duration: 0, // We don't have this from the attempt data
+                    total_marks: resultData.attempt.exam_total_marks || 0
+                };
+
+                // Convert answers to the expected format
+                const questions = resultData.answers.map(answer => ({
+                    id: answer.question_id,
+                    question_text: answer.question_text,
+                    option_a: answer.option_a,
+                    option_b: answer.option_b,
+                    option_c: answer.option_c,
+                    option_d: answer.option_d,
+                    correct_option: answer.correct_option,
+                    marks: answer.total_marks
+                }));
+
+                const answers = resultData.answers.map(answer => ({
+                    question_id: answer.question_id,
+                    selected_option: answer.selected_option
+                }));
+
+                examResult = {
+                    exam,
+                    attempt: resultData.attempt,
+                    questions,
+                    answers
+                };
+
+                console.log('Processed examResult:', examResult);
+
+                displayExamDetails();
+                displayQuestionReview();
+            } catch (error) {
+                console.error('Error loading exam result:', error);
+                console.log('Loading demo data due to API error');
+                loadDemoData();
+            }
+        }
+
+        // Show message when no exam result data is available
+        function showNoDataMessage() {
+            const dashboardContent = document.querySelector('.dashboard-content');
+            if (dashboardContent) {
+                dashboardContent.innerHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <h2> No Exam Result Found</h2>
+                        </div>
+                        <div class="card-body" style="text-align: center; padding: 3rem;">
+                            <h3 style="color: #6c757d; margin-bottom: 1rem;">No Exam Result Data Available</h3>
+                            <p style="color: #6c757d; margin-bottom: 2rem;">
+                                This page displays detailed exam results. You may have accessed this page without completing an exam, 
+                                or the exam result may not be available yet.
+                            </p>
+                            <div style="margin-bottom: 2rem;">
+                                <h4 style="color: #495057;">Possible reasons:</h4>
+                                <ul style="text-align: left; display: inline-block; color: #6c757d;">
+                                    <li>You haven't completed any exams yet</li>
+                                    <li>The exam is still being processed</li>
+                                    <li>You accessed this page directly without proper parameters</li>
+                                    <li>The exam result has been removed</li>
+                                </ul>
+                            </div>
+                            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                                <a href="/student/result-detail.html?demo=true" class="btn btn-primary">
+                                    🔍 View Demo Result
+                                </a>
+                                <a href="/student/dashboard.html" class="btn btn-secondary">
+                                     Back to Dashboard
+                                </a>
+                                <a href="/student/past-exams.html" class="btn btn-secondary">
+                                    � View Past Exams
+                                </a>
+                                <a href="/student/upcoming-exams.html" class="btn btn-success">
+                                     Take an Exam
+                                </a>
+                            </div>
+                            <div style="margin-top: 2rem; padding: 1rem; background: #f8f9fa; border-radius: 8px; font-size: 0.9rem; color: #6c757d;">
+                                <strong>For Testing:</strong> Use <code>?demo=true</code> to view a sample result, or complete an exam first to see your actual results here.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load demo data for display purposes
+        function loadDemoData() {
+            console.log('Loading demo exam result data...');
+            
+            // Show demo notice
+            const examTitle = document.getElementById('examTitle');
+            if (examTitle) {
+                examTitle.style.color = '#6c757d';
+                examTitle.innerHTML = ' JavaScript Fundamentals Quiz <small style="color: #dc3545; font-size: 0.7em; font-weight: normal;">(Demo Data)</small>';
+            }
+            
+            examResult = {
+                exam: {
+                    title: "JavaScript Fundamentals Quiz",
+                    start_time: "2025-08-24T10:00:00Z",
+                    duration: 30,
+                    total_marks: 100
+                },
+                attempt: {
+                    start_time: "2025-08-24T10:00:00Z",
+                    end_time: "2025-08-24T10:25:00Z",
+                    total_score: 85
+                },
+                questions: [
+                    {
+                        id: 1,
+                        question_text: "What is the correct way to declare a variable in JavaScript?",
+                        option_a: "var myVar;",
+                        option_b: "variable myVar;",
+                        option_c: "v myVar;",
+                        option_d: "declare myVar;",
+                        correct_option: "A",
+                        marks: 10
+                    },
+                    {
+                        id: 2,
+                        question_text: "Which method is used to add an element to the end of an array?",
+                        option_a: "append()",
+                        option_b: "push()",
+                        option_c: "add()",
+                        option_d: "insert()",
+                        correct_option: "B",
+                        marks: 10
+                    },
+                    {
+                        id: 3,
+                        question_text: "What does 'DOM' stand for?",
+                        option_a: "Document Object Model",
+                        option_b: "Data Object Management",
+                        option_c: "Dynamic Object Method",
+                        option_d: "Document Oriented Model",
+                        correct_option: "A",
+                        marks: 10
+                    },
+                    {
+                        id: 4,
+                        question_text: "Which operator is used for strict equality in JavaScript?",
+                        option_a: "==",
+                        option_b: "===",
+                        option_c: "=",
+                        option_d: "!=",
+                        correct_option: "B",
+                        marks: 10
+                    },
+                    {
+                        id: 5,
+                        question_text: "What is the purpose of the 'typeof' operator?",
+                        option_a: "To check the value of a variable",
+                        option_b: "To determine the data type of a variable",
+                        option_c: "To convert data types",
+                        option_d: "To declare a variable type",
+                        correct_option: "B",
+                        marks: 10
+                    }
+                ],
+                answers: [
+                    { question_id: 1, selected_option: "A" },  // Correct (A matches question 1 correct_option A)
+                    { question_id: 2, selected_option: "B" },  // Correct (B matches question 2 correct_option B)
+                    { question_id: 3, selected_option: "A" },  // Correct (A matches question 3 correct_option A)
+                    { question_id: 4, selected_option: "A" },  // Incorrect (A but correct is B)
+                    { question_id: 5, selected_option: null }  // Unanswered
+                ]
+            };
+
+            console.log('Demo data loaded:', examResult);
+            
+            displayExamDetails();
+            displayQuestionReview();
+        }
+
+        // Simple date formatter fallback
+        function formatDateTime(dateString) {
+            if (typeof Utils !== 'undefined' && Utils.formatDateTime) {
+                return Utils.formatDateTime(dateString);
+            }
+            // Simple fallback
+            const date = new Date(dateString);
+            return date.toLocaleString();
+        }
+
+        // Display exam details
+        function displayExamDetails() {
+            const exam = examResult.exam;
+            const attempt = examResult.attempt;
+
+            // Only update title if it hasn't been set by demo data
+            const titleElement = document.getElementById('examTitle');
+            if (!titleElement.innerHTML.includes('Demo Data')) {
+                titleElement.textContent = ` ${exam.title}`;
+            }
+            
+            document.getElementById('examDate').textContent = formatDateTime(exam.start_time);
+            document.getElementById('examDuration').textContent = `${exam.duration} minutes`;
+            document.getElementById('totalQuestions').textContent = examResult.questions.length;
+            document.getElementById('totalMarks').textContent = exam.total_marks;
+            
+            if (attempt.start_time && attempt.end_time) {
+                const timeTaken = Math.round((new Date(attempt.end_time) - new Date(attempt.start_time)) / 60000);
+                document.getElementById('timeTaken').textContent = `${timeTaken} minutes`;
+            }
+            
+            document.getElementById('submissionTime').textContent = 
+                attempt.end_time ? formatDateTime(attempt.end_time) : 'Not submitted';
+        }
+
+        // Display question review
+        function displayQuestionReview() {
+            questionsData = examResult.questions.map(question => {
+                const userAnswer = examResult.answers.find(a => a.question_id === question.id);
+                
+                let status = 'unanswered';
+                if (userAnswer && userAnswer.selected_option) {
+                    status = userAnswer.selected_option === question.correct_option ? 'correct' : 'incorrect';
+                }
+
+                return {
+                    ...question,
+                    userAnswer: userAnswer ? userAnswer.selected_option : null,
+                    status: status
+                };
+            });
+
+            renderQuestions();
+        }
+
+        // Render questions based on filter
+        function renderQuestions() {
+            const container = document.getElementById('questionsReview');
+            const filteredQuestions = currentFilter === 'all' 
+                ? questionsData 
+                : questionsData.filter(q => q.status === currentFilter);
+
+            if (filteredQuestions.length === 0) {
+                container.innerHTML = '<p class="text-center">No questions match the selected filter.</p>';
+                return;
+            }
+
+            container.innerHTML = filteredQuestions.map((question, index) => {
+                const options = ['A', 'B', 'C', 'D'];
+                const optionsHtml = options.map(option => {
+                    let className = 'option-item unselected';
+                    let markerClass = 'option-marker unselected';
+                    let icon = option;
+
+                    if (option === question.correct_option) {
+                        className = 'option-item correct';
+                        markerClass = 'option-marker correct';
+                        icon = '✓';
+                    } else if (option === question.userAnswer) {
+                        className = 'option-item selected-incorrect';
+                        markerClass = 'option-marker selected-incorrect';
+                        icon = '✗';
+                    }
+
+                    return `
+                        <li class="${className}">
+                            <div class="${markerClass}">${icon}</div>
+                            <span>${question[`option_${option.toLowerCase()}`]}</span>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="question-review-item" data-status="${question.status}">
+                        <div class="question-header">
+                            <h4>Question ${index + 1}</h4>
+                            <span class="question-status ${question.status}">
+                                ${question.status.charAt(0).toUpperCase() + question.status.slice(1)}
+                            </span>
+                        </div>
+                        <div class="question-content">
+                            <div class="question-text">${question.question_text}</div>
+                            <ul class="options-list">
+                                ${optionsHtml}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter questions
+        function filterQuestions(filter) {
+            currentFilter = filter;
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            renderQuestions();
+        }
+
+        // Download PDF (placeholder)
+        function downloadPDF() {
+            alert('PDF download functionality would be implemented here');
+        }
+
+        // Go back to results page
+        function goBackToResults() {
+            window.location.href = '/student/results.html';
+        }
+
+        // Logout function
+        function logout() {
+            if (typeof Utils !== 'undefined' && Utils.logout) {
+                Utils.logout();
+            } else {
+                // Simple fallback
+                localStorage.removeItem('mcq_auth_token');
+                localStorage.removeItem('mcq_user_data');
+            }
+            window.location.href = '/login.html';
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
